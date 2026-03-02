@@ -25,7 +25,7 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
       <div className="border rounded-sm bg-white overflow-hidden">
         <div className="relative aspect-[3.9] border-b">
           <Image
-            src={data.image?.url || "placeholder.jpg"}
+            src={data.image?.url || "/placeholder.jpg"}
             alt={data.name}
             fill
             className="object-cover"

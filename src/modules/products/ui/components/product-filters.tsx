@@ -1,11 +1,21 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ExpandIcon,
+  FileCogIcon,
+  FileTerminalIcon,
+  Filter,
+  FilterIcon,
+  FilterX,
+} from "lucide-react";
 import { useState } from "react";
 import { PriceFilters } from "./price-filters";
 import { useProductFilters } from "@/modules/products/hooks/use-product-filters";
 import { TagsFilter } from "./tags-filter";
+import { LocationsFilter } from "./locations-filter";
 
 interface ProductFiltersProps {
   title: string;
@@ -14,7 +24,7 @@ interface ProductFiltersProps {
 }
 
 const ProductFilter = ({ title, className, children }: ProductFiltersProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const Icon = isOpen ? ChevronDownIcon : ChevronRightIcon;
   return (
     <div className={cn("p-4 border-b flex flex-col gap-2", className)}>
@@ -52,13 +62,16 @@ export const ProductFilters = () => {
   });
 
   const onClear = () => {
-    setFilters({ minPrice: "", maxPrice: "", tags: [] });
+    setFilters({ minPrice: "", maxPrice: "", tags: [], locations: [] });
   };
 
   return (
     <div className="border rounded-md bg-white">
       <div className="p-4 border-b flex items-center justify-between">
-        <p className="font-medium">Filters</p>
+        <p className="font-semibold flex gap-x-2 ">
+          <Filter className="size-5" />
+          Filters
+        </p>
         {hasAnyFilters && (
           <button
             className="underline cursor-pointer"
@@ -77,6 +90,12 @@ export const ProductFilters = () => {
         />
       </ProductFilter>
 
+      <ProductFilter title="Locations" className="border-t-0 ">
+        <LocationsFilter
+          value={filters.locations}
+          onChange={(value) => onChange("locations", value)}
+        />
+      </ProductFilter>
       <ProductFilter title="Tags" className="border-b-0">
         <TagsFilter
           value={filters.tags}

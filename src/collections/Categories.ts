@@ -28,6 +28,11 @@ export const Categories: CollectionConfig = {
       type: "relationship",
       relationTo: "categories",
       hasMany: false,
+      filterOptions: {
+        parent: {
+          exists: false,
+        },
+      },
     },
     {
       name: "subcategories",
@@ -35,6 +40,35 @@ export const Categories: CollectionConfig = {
       collection: "categories",
       on: "parent",
       hasMany: true,
+    },
+    {
+      name: "attributes",
+      type: "relationship",
+      relationTo: "attributes",
+      hasMany: true,
+      admin: {
+        condition: (data) => Boolean(data?.parent),
+        description:
+          "Select custom attributes (specifications) available for products in this subcategory.",
+      },
+    },
+    {
+      name: "variantAttributes",
+      type: "relationship",
+      relationTo: "attributes",
+      hasMany: true,
+      admin: {
+        condition: (data) => Boolean(data?.parent),
+        description:
+          "Select attributes used to generate variations (e.g., Size, Color).",
+      },
+      filterOptions: () => {
+        return {
+          isVariant: {
+            equals: true,
+          },
+        } as any;
+      },
     },
   ],
 };

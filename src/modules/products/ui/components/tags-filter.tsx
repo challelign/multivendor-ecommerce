@@ -43,6 +43,7 @@ export const TagsFilter = ({ value, onChange }: TagsFilterProps) => {
             <div
               key={`${tag.id}-${pageIndex}-${tagIndex}`}
               className="flex items-center justify-between cursor-pointer"
+              onClick={() => onClick(tag.name)}
             >
               <p className="font-medium">{tag.name}</p>
               <Checkbox

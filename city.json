@@ -1,0 +1,190 @@
+[
+  {
+    "name": "Amhara",
+    "slug": "amhara",
+    "cities": [
+      { "name": "Bahir Dar", "slug": "bahir-dar" },
+      { "name": "Gondar", "slug": "gondar" },
+      { "name": "Dessie", "slug": "dessie" },
+      { "name": "Debre Markos", "slug": "debre-markos" },
+      { "name": "Debre Tabor", "slug": "debre-tabor" },
+      { "name": "Debre Birhan", "slug": "debre-birhan" },
+      { "name": "Woldiya", "slug": "woldiya" },
+      { "name": "Kombolcha", "slug": "kombolcha" },
+      { "name": "Metema", "slug": "metema" },
+      { "name": "Finote Selam", "slug": "finote-selam" },
+      { "name": "Bure", "slug": "bure" },
+      { "name": "Injibara", "slug": "injibara" },
+      { "name": "Lalibela", "slug": "lalibela" },
+      { "name": "Sekota", "slug": "sekota" },
+      { "name": "Addis Zemen", "slug": "addis-zemen" },
+      { "name": "Bichena", "slug": "bichena" },
+      { "name": "Aykel", "slug": "aykel" },
+      { "name": "Dembia", "slug": "dembia" },
+      { "name": "Teda", "slug": "teda" },
+      { "name": "Lemi", "slug": "lemi" },
+      { "name": "Dangila", "slug": "dangila" },
+      { "name": "Gubalafto", "slug": "gubalafto" },
+      { "name": "Makel", "slug": "makel" },
+      { "name": "Zenzelma", "slug": "zenzelma" },
+      { "name": "Chagni", "slug": "chagni" },
+      { "name": "Gashena", "slug": "gashena" },
+      { "name": "Kurtum", "slug": "kurtum" },
+      { "name": "Bati", "slug": "bati" }
+    ]
+  },
+  {
+    "name": "Oromia",
+    "slug": "oromia",
+    "cities": [
+      { "name": "Adama", "slug": "adama" },
+      { "name": "Jimma", "slug": "jimma" },
+      { "name": "Bishoftu", "slug": "bishoftu" },
+      { "name": "Nekemte", "slug": "nekemte" },
+      { "name": "Shashemene", "slug": "shashemene" },
+      { "name": "Ambo", "slug": "ambo" },
+      { "name": "Asella", "slug": "asella" },
+      { "name": "Robe", "slug": "robe" },
+      { "name": "Chiro", "slug": "chiro" },
+      { "name": "Mojo", "slug": "mojo" },
+      { "name": "Mettu", "slug": "mettu" },
+      { "name": "Fiche", "slug": "fiche" },
+      { "name": "Gimbi", "slug": "gimbi" },
+      { "name": "Bako", "slug": "bako" },
+      { "name": "Burayu", "slug": "burayu" },
+      { "name": "Haromaya", "slug": "haromaya" },
+      { "name": "Kersa", "slug": "kersa" },
+      { "name": "Negele Boran", "slug": "negele-boran" },
+      { "name": "Bedele", "slug": "bedele" },
+      { "name": "Fadis", "slug": "fadis" },
+      { "name": "Woliso", "slug": "woliso" },
+      { "name": "Mendi", "slug": "mendi" },
+      { "name": "Bule Hora", "slug": "bule-hora" },
+      { "name": "Holleta", "slug": "holleta" }
+    ]
+  },
+  {
+    "name": "Tigray",
+    "slug": "tigray",
+    "cities": [
+      { "name": "Mekelle", "slug": "mekelle" },
+      { "name": "Axum", "slug": "axum" },
+      { "name": "Adigrat", "slug": "adigrat" },
+      { "name": "Shire", "slug": "shire" },
+      { "name": "Humera", "slug": "humera" },
+      { "name": "Alamata", "slug": "alamata" },
+      { "name": "Wukro", "slug": "wukro" },
+      { "name": "Abi Adi", "slug": "abi-adi" },
+      { "name": "Adwa", "slug": "adwa" },
+      { "name": "Mekoni", "slug": "mekoni" },
+      { "name": "Hawzen", "slug": "hawzen" },
+      { "name": "Dansha", "slug": "dansha" },
+      { "name": "Tigray", "slug": "tigray-city" },
+      { "name": "Enderta", "slug": "enderta" },
+      { "name": "Kola Tembien", "slug": "kola-tembien" },
+      { "name": "Saesi Tsaeda Emba", "slug": "saesi-tsaeda-emba" },
+      { "name": "Raya Azebo", "slug": "raya-azebo" },
+      { "name": "Zana", "slug": "zana" },
+      { "name": "Maychew", "slug": "maychew" },
+      { "name": "Sekses", "slug": "sekses" }
+    ]
+  },
+  {
+    "name": "Sidama",
+    "slug": "sidama",
+    "cities": [
+      { "name": "Hawassa", "slug": "hawassa" },
+      { "name": "Yirgalem", "slug": "yirgalem" },
+      { "name": "Aleta Wendo", "slug": "aleta-wendo" },
+      { "name": "Wendo Genet", "slug": "wendo-genet" },
+      { "name": "Bensa", "slug": "bensa" },
+      { "name": "Beshasha", "slug": "beshasha" },
+      { "name": "Kebado", "slug": "kebado" },
+      { "name": "Hagereselam", "slug": "hagereselam" },
+      { "name": "Wolayta Sodo", "slug": "wolayta-sodo" },
+      { "name": "Sodo", "slug": "sodo" }
+    ]
+  },
+  {
+    "name": "Somali",
+    "slug": "somali",
+    "cities": [
+      { "name": "Jigjiga", "slug": "jigjiga" },
+      { "name": "Degehabur", "slug": "degehabur" },
+      { "name": "Gode", "slug": "gode" },
+      { "name": "Kebri Dahar", "slug": "kebri-dahar" },
+      { "name": "Shinile", "slug": "shinile" },
+      { "name": "Qabridahar", "slug": "qabridahar" },
+      { "name": "Jeldessa", "slug": "jeldessa" },
+      { "name": "Erer", "slug": "erer" },
+      { "name": "Fik", "slug": "fik" },
+      { "name": "Afdem", "slug": "afdem" },
+      { "name": "Ferfer", "slug": "ferfer" },
+      { "name": "Guradamole", "slug": "guradamole" },
+      { "name": "Babile", "slug": "babile" }
+    ]
+  },
+  {
+    "name": "Afar",
+    "slug": "afar",
+    "cities": [
+      { "name": "Semera", "slug": "semera" },
+      { "name": "Asaita", "slug": "asaita" },
+      { "name": "Logiya", "slug": "logiya" },
+      { "name": "Awash", "slug": "awash" },
+      { "name": "Mille", "slug": "mille" },
+      { "name": "Dubti", "slug": "dubti" },
+      { "name": "Korea", "slug": "korea" },
+      { "name": "Dollo", "slug": "dollo" }
+    ]
+  },
+  {
+    "name": "Benishangul-Gumuz",
+    "slug": "benishangul-gumuz",
+    "cities": [
+      { "name": "Assosa", "slug": "assosa" },
+      { "name": "Bambasi", "slug": "bambasi" },
+      { "name": "Gilgel Beles", "slug": "gilgel-beles" },
+      { "name": "Metekel", "slug": "metekel" },
+      { "name": "Pawi", "slug": "pawi" },
+      { "name": "Guba", "slug": "guba" },
+      { "name": "Mandura", "slug": "mandura" },
+      { "name": "Dembidolo", "slug": "dembidolo" },
+      { "name": "Bole", "slug": "bole" },
+      { "name": "Shedem", "slug": "shedem" }
+    ]
+  },
+  {
+    "name": "Gambela",
+    "slug": "gambela",
+    "cities": [
+      { "name": "Gambela", "slug": "gambela" },
+      { "name": "Itang", "slug": "itang" },
+      { "name": "Abobo", "slug": "abobo" },
+      { "name": "Jikawo", "slug": "jikawo" },
+      { "name": "Mengesh", "slug": "mengesh" },
+      { "name": "Nuer", "slug": "nuer" }
+    ]
+  },
+  {
+    "name": "Harari",
+    "slug": "harari",
+    "cities": [
+      { "name": "Harar", "slug": "harar" }
+    ]
+  },
+  {
+    "name": "Addis Ababa City",
+    "slug": "addis-ababa-city",
+    "cities": [
+      { "name": "Addis Ababa", "slug": "addis-ababa" }
+    ]
+  },
+  {
+    "name": "Dire Dawa City",
+    "slug": "dire-dawa-city",
+    "cities": [
+      { "name": "Dire Dawa", "slug": "dire-dawa" }
+    ]
+  }
+]

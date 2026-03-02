@@ -1,6 +1,12 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+# to generate the importMap
+
+npx payload generate:importmap
+
 ## Getting Started
+
+(Important: You still need to ensure that when you create an Attribute, you actually assign it to the correct Subcategory within the Categories collection settings in the admin panel so that they show up.)
 
 First, run the development server:
 

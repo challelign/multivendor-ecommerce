@@ -10,7 +10,8 @@
     "lint": "eslint",
     "generate:types": "payload generate:types",
     "db:fresh": "payload migrate:fresh",
-    "db:seed": "bun run src/seed.ts"
+    "db:seed": "bun run src/seed.ts",
+    "db:seed-loc": "bun run src/seed-locations.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

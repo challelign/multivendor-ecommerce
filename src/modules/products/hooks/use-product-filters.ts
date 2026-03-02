@@ -15,6 +15,9 @@ const params = {
     .withOptions({ clearOnDefault: true })
     .withDefault([]),
   sort: parseAsStringLiteral(sortValues).withDefault("curated"),
+  locations: parseAsArrayOf(parseAsString)
+    .withOptions({ clearOnDefault: true })
+    .withDefault([]),
 };
 export const useProductFilters = () => {
   return useQueryStates(params);

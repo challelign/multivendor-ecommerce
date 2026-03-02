@@ -1,5 +1,5 @@
 import { formatCurrency, generateTenantURL } from "@/lib/utils";
-import { StarIcon } from "lucide-react";
+import { LocateIcon, LocationEdit, Map, MapIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,9 @@ interface ProductCardProps {
   reviewCount: number;
   reviewRating: number;
   price: number;
+  subcategoryName?: string | null;
+  locationName?: string | null;
+  locationCity?: string | null;
 }
 export const ProductCard = ({
   id,
@@ -23,6 +26,9 @@ export const ProductCard = ({
   reviewCount,
   reviewRating,
   price,
+  subcategoryName,
+  locationName,
+  locationCity,
 }: ProductCardProps) => {
   const router = useRouter();
 
@@ -56,6 +62,23 @@ export const ProductCard = ({
               />
             )}
             <p className="text-sm underline font-medium">{tenantSlug}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {/* {subcategoryName && (
+              <div className="px-2 py-0.5 bg-neutral-100 border rounded-full">
+                <p className="text-xs font-medium text-neutral-600">
+                  {subcategoryName}
+                </p>
+              </div>
+            )} */}
+            {locationName && (
+              <div className="px-2 py-0.5 bg-blue-50 border border-blue-100 rounded-full">
+                <p className="text-xs font-medium text-blue-600 flex items-center gap-2">
+                  <LocationEdit className="size-4" /> {locationName},
+                  {locationCity}
+                </p>
+              </div>
+            )}
           </div>
           {reviewCount > 0 && (
             <div className="flex items-center gap-1">

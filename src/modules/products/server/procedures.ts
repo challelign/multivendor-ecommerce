@@ -1,7 +1,7 @@
 import { createTRPCRouter, baseProcedure } from "@/trpc/init";
 import { z } from "zod";
 import type { Sort, Where } from "payload";
-import { Category, Media, Tenant } from "@/payload-types";
+import { Category, Media, Tenant, Location } from "@/payload-types";
 import { sortValues } from "../search-params"; // to import sort values from search-params.ts nuqs/server
 import { DEFAULT_LIMIT } from "@/constants";
 
@@ -34,6 +34,7 @@ export const productsRouter = createTRPCRouter({
         minPrice: z.string().nullable().optional(),
         maxPrice: z.string().nullable().optional(),
         tags: z.array(z.string()).nullable().optional(), // Optional array of strings
+        locations: z.array(z.string()).nullable().optional(), // Optional array of strings
         sort: z.enum(sortValues).default("curated"),
         tenantSlug: z.string().nullable().optional(),
       }),
@@ -105,7 +106,7 @@ export const productsRouter = createTRPCRouter({
         const categoriesData = await ctx.db.find({
           collection: "categories",
           limit: 1,
-          depth: 1, // Populate "subcategories", subcategores.[0] will be a type of "Category"
+          depth: 1, // Populate "parent" to check if it's a subcategory
           pagination: false,
           where: {
             slug: {
@@ -118,29 +119,36 @@ export const productsRouter = createTRPCRouter({
           "[categoriesData]",
           JSON.stringify(categoriesData, null, 2),
         );
-        const formatedData = categoriesData.docs.map((doc) => ({
-          ...doc,
-          subcategories: (doc.subcategories?.docs ?? []).map((doc) => ({
-            // Because of "depth:1" we are getting the subcategories as an object
-            // So we need to spread it to get the actual subcategories
-            // Because of "depth:1" we are confident "doc" will be a type of "Category"
-            ...(doc as Category),
-            subcategories: undefined,
-          })),
-        }));
 
-        console.log("[formatedData]", JSON.stringify(formatedData, null, 2));
-        const subcategoriesSlugs = [];
-        const parentCategory = formatedData[0];
-        if (parentCategory) {
-          subcategoriesSlugs.push(
-            ...parentCategory.subcategories.map(
-              (subcategory) => subcategory.slug,
-            ),
-          );
-          where["category.slug"] = {
-            in: [parentCategory.slug, ...subcategoriesSlugs],
-          };
+        if (categoriesData.docs.length > 0) {
+          const categoryDoc = categoriesData.docs[0]!;
+
+          // Check if this is a subcategory (has a parent)
+          if (categoryDoc.parent) {
+            // It's a subcategory, filter by "subcategory.slug"
+            where["subcategory.slug"] = {
+              equals: input.category,
+            };
+          } else {
+            // It's a top-level category, include all products in this category (and its subcategories)
+            // Fetch subcategories to include them in the query
+            const subcategoriesData = await ctx.db.find({
+              collection: "categories",
+              pagination: false,
+              where: {
+                parent: {
+                  equals: categoryDoc.id,
+                },
+              },
+            });
+
+            const subcategoriesSlugs = subcategoriesData.docs.map(
+              (doc) => doc.slug,
+            );
+            where["category.slug"] = {
+              in: [categoryDoc.slug, ...subcategoriesSlugs],
+            };
+          }
         }
       }
 
@@ -150,6 +158,14 @@ export const productsRouter = createTRPCRouter({
           in: input.tags,
         };
       }
+
+      // for Location filter
+      if (input.locations?.length) {
+        where["location.name"] = {
+          in: input.locations,
+        };
+      }
+
       const data = await ctx.db.find({
         collection: "products",
         // depth: 1, // Populate "category"& "image","tenants"
@@ -167,6 +183,9 @@ export const productsRouter = createTRPCRouter({
           ...doc,
           image: doc.image as Media | null,
           tenant: doc.tenant as Tenant & { image: Media | null },
+          subcategory: doc.subcategory as Category | null,
+          location: doc.location as Location | null,
+          city: doc.city as Location | null,
         })),
       };
     }),
