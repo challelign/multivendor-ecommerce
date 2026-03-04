@@ -51,7 +51,10 @@ export const ProductCard = ({
         </div>
         <div className="p-4 border-y flex flex-col gap-3 flex-1">
           <h2 className="text-lg font-medium line-clamp-4">{name}</h2>
-          <div className="flex items-center gap-2" onClick={handleUserClick}>
+          <div
+            className="flex items-center gap-2  hover:bg-pink-400 "
+            onClick={handleUserClick}
+          >
             {tenatImageUrl && (
               <Image
                 alt={tenantSlug}

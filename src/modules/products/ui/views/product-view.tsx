@@ -5,25 +5,32 @@ import { Progress } from "@/components/ui/progress";
 import { formatCurrency, generateTenantURL } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { LinkIcon, StarIcon } from "lucide-react";
+import { CheckIcon, LinkIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useState } from "react";
+import { toast } from "sonner";
 
 interface ProductViewProps {
   productId: string;
   tenantSlug: string;
 }
+
+/**
+ * This is Product detail view for single product and tenat
+ */
 export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
   const trpc = useTRPC();
-
+  const [isCopied, setIsCopied] = useState(false);
   const { data } = useSuspenseQuery(
     trpc.products.getOne.queryOptions({ id: productId }),
   );
   return (
-    <div className="px-4 lg:px-12 py-10">
+    <div className="px-4 lg:px-12 py-8">
       <div className="border rounded-sm bg-white overflow-hidden">
         <div className="relative aspect-[3.9] border-b">
+          {/* <div className="relative aspect-[4.9] border-b"> */}
+
           <Image
             src={data.image?.url || "/placeholder.jpg"}
             alt={data.name}
@@ -48,7 +55,7 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
               <div className="px-6 py-4 flex items-center justify-center lg:border-r">
                 <Link
                   href={generateTenantURL(tenantSlug)}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 hover:bg-pink-400"
                 >
                   {data.tenant.image?.url && (
                     <Image
@@ -98,10 +105,17 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
                   <Button
                     className="size-12"
                     variant="elevated"
-                    onClick={() => {}}
-                    disabled={false}
+                    onClick={() => {
+                      setIsCopied(true);
+                      navigator.clipboard.writeText(window.location.href);
+                      toast.success("URL copied to clipboard");
+                      setTimeout(() => {
+                        setIsCopied(false);
+                      }, 1500);
+                    }}
+                    disabled={isCopied}
                   >
-                    <LinkIcon />
+                    {isCopied ? <CheckIcon /> : <LinkIcon />}
                   </Button>
                 </div>
                 <p className="text-center font-medium">
@@ -133,6 +147,23 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const ProductViewSkeleton = () => {
+  return (
+    <div className="px-4 lg:px-12 py-10">
+      <div className="border rounded-sm bg-white overflow-hidden">
+        <div className="relative aspect-[3.9] border-b">
+          <Image
+            src="/placeholder.avif"
+            alt="Placeholder"
+            fill
+            className="object-cover"
+          />
         </div>
       </div>
     </div>

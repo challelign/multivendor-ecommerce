@@ -12,7 +12,7 @@ const seedLocations = async () => {
     collection: "locations",
     where: {},
   });
-  const locationsDataPath = path.resolve(__dirname, "../city.json");
+  const locationsDataPath = path.resolve(__dirname, "./city.json");
   const locationsData = JSON.parse(fs.readFileSync(locationsDataPath, "utf-8"));
 
   for (const region of locationsData) {

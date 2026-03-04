@@ -1,4 +1,4 @@
-import { DEFAULT_LIMIT } from "@/constants";
+import { DEFAULT_LIMIT, FILTER_LIMIT } from "@/constants";
 import { createTRPCRouter, baseProcedure } from "@/trpc/init";
 import { z } from "zod";
 
@@ -7,7 +7,7 @@ export const locationsRouter = createTRPCRouter({
     .input(
       z.object({
         cursor: z.number().default(1),
-        limit: z.number().default(DEFAULT_LIMIT),
+        limit: z.number().default(FILTER_LIMIT),
       }),
     )
 

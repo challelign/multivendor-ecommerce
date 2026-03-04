@@ -43,6 +43,7 @@ export const SignInView = () => {
       },
       onSuccess: async () => {
         await queryClient.invalidateQueries(trpc.auth.session.queryFilter());
+        toast.success("Your are successfully loggedin");
         router.push("/");
       },
     }),
@@ -75,7 +76,7 @@ export const SignInView = () => {
                 <span
                   className={cn("text-2xl font-semibold", poppins.className)}
                 >
-                  funroad
+                  hulubedej
                 </span>
               </Link>
               <Button

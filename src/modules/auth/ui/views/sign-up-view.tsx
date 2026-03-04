@@ -41,6 +41,7 @@ export const SignUpView = () => {
       },
       onSuccess: async () => {
         await queryClient.invalidateQueries(trpc.auth.session.queryFilter());
+        toast.success("Your are successfully create your own shop");
         router.push("/");
       },
     }),
@@ -79,7 +80,7 @@ export const SignUpView = () => {
                 <span
                   className={cn("text-2xl font-semibold", poppins.className)}
                 >
-                  funroad
+                  hulubedej
                 </span>
               </Link>
               <Button
@@ -94,8 +95,8 @@ export const SignUpView = () => {
               </Button>
             </div>
             <h1 className="text-4xl font-medium">
-              Join over 1,500 creators and book sellers earning money on
-              funroad.
+              Join over 1,500 creators and product sellers earning money on
+              hulubedej.
             </h1>
             <FormField
               name="username"
@@ -108,7 +109,7 @@ export const SignUpView = () => {
                   <FormDescription
                     className={cn("hidden", showPreview && "block")}
                   >
-                    Your book shop will be available at&nbsp;
+                    Your product shop will be available at&nbsp;
                     {/* TODO: Use proper method to generate preview url */}
                     <strong>{username}</strong>.shop.com
                   </FormDescription>

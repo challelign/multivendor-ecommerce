@@ -50,7 +50,7 @@ export const Navbar = () => {
     <nav className="flex h-20 border-b justify-between font-medium bg-white">
       <Link href="/" className="pl-6 flex items-center">
         <span className={cn("text-5xl font-semibold", poppins.className)}>
-          funroad
+          hulubedej
         </span>
       </Link>
 
