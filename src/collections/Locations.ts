@@ -6,11 +6,29 @@ export const Locations: CollectionConfig = {
   admin: {
     useAsTitle: "name",
   },
+  labels: {
+    singular: {
+      en: "Location",
+      am: "ቦታ",
+    },
+    plural: {
+      en: "Locations",
+      am: "ቦታዎች",
+    },
+  },
   fields: [
     {
       name: "name",
       type: "text",
       required: true,
+      localized: true,
+      validate: (val: any) => {
+        if (typeof val === "object" && val !== null) {
+          if (val.en || val.am) return true;
+        }
+        if (typeof val === "string" && val.length > 0) return true;
+        return "Name is required";
+      },
     },
     {
       name: "slug",

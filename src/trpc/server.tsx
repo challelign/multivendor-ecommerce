@@ -12,6 +12,10 @@ export const trpc = createTRPCOptionsProxy({
   router: appRouter,
   queryClient: getQueryClient,
 });
+
+export const createCaller = async () => {
+  return appRouter.createCaller(await createTRPCContext());
+};
 // If your router is on a separate server, pass a client:
 // createTRPCOptionsProxy({
 //   client: createTRPCClient({
@@ -20,4 +24,4 @@ export const trpc = createTRPCOptionsProxy({
 //   queryClient: getQueryClient,
 // });
 
-export const caller = appRouter.createCaller(createTRPCContext());
+// export const caller = appRouter.createCaller(createTRPCContext());

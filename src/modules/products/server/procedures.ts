@@ -17,6 +17,7 @@ export const productsRouter = createTRPCRouter({
         collection: "products",
         id: input.id,
         depth: 2, // Load the "product.image" and "product.tenant" and "product.tenant.image"
+        locale: ctx.locale as any,
       });
       return {
         ...product,
@@ -37,6 +38,8 @@ export const productsRouter = createTRPCRouter({
         locations: z.array(z.string()).nullable().optional(), // Optional array of strings
         sort: z.enum(sortValues).default("curated"),
         tenantSlug: z.string().nullable().optional(),
+        search: z.string().nullable().optional(),
+        locale: z.string().optional(),
       }),
     )
 
@@ -108,6 +111,7 @@ export const productsRouter = createTRPCRouter({
           limit: 1,
           depth: 1, // Populate "parent" to check if it's a subcategory
           pagination: false,
+          locale: ctx.locale as any,
           where: {
             slug: {
               equals: input.category,
@@ -135,6 +139,7 @@ export const productsRouter = createTRPCRouter({
             const subcategoriesData = await ctx.db.find({
               collection: "categories",
               pagination: false,
+              locale: ctx.locale as any,
               where: {
                 parent: {
                   equals: categoryDoc.id,
@@ -152,16 +157,88 @@ export const productsRouter = createTRPCRouter({
         }
       }
 
+      // for search
+      if (input.search) {
+        where.or = [
+          {
+            name: {
+              like: input.search,
+            },
+          },
+          {
+            "name.en": {
+              like: input.search,
+            },
+          },
+          {
+            "name.am": {
+              like: input.search,
+            },
+          },
+          {
+            description: {
+              like: input.search,
+            },
+          },
+          {
+            "description.en": {
+              like: input.search,
+            },
+          },
+          {
+            "description.am": {
+              like: input.search,
+            },
+          },
+        ];
+      }
+
       // for tags filter
       if (input.tags?.length) {
-        where["tags.name"] = {
-          in: input.tags,
-        };
+        // Fetch tag IDs that match the names in any locale
+        const tagsData = await ctx.db.find({
+          collection: "tags",
+          pagination: false,
+          where: {
+            or: [
+              {
+                name: {
+                  in: input.tags,
+                },
+              },
+              {
+                "name.en": {
+                  in: input.tags,
+                },
+              },
+              {
+                "name.am": {
+                  in: input.tags,
+                },
+              },
+            ],
+          },
+        });
+
+        console.log("[SEARC_QUERY]", input.search);
+
+        const tagIds = tagsData.docs.map((tag) => tag.id);
+
+        if (tagIds.length > 0) {
+          where["tags"] = {
+            in: tagIds,
+          };
+        } else {
+          // If no tags found by name, ensure no products are returned
+          where["tags"] = {
+            in: ["non-existent-id"],
+          };
+        }
       }
 
       // for Location filter
       if (input.locations?.length) {
-        where["location.name"] = {
+        where["location.slug"] = {
           in: input.locations,
         };
       }
@@ -174,6 +251,7 @@ export const productsRouter = createTRPCRouter({
         sort,
         page: input.cursor,
         limit: input.limit,
+        locale: ctx.locale as any,
       });
 
       console.log("[data]", JSON.stringify(data.docs, null, 2));

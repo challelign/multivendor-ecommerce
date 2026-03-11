@@ -4,17 +4,21 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LoaderIcon } from "lucide-react";
 
+import { useLocale } from "next-intl";
+
 interface TagsFilterProps {
   value?: string[] | null;
   onChange: (value: string[]) => void;
 }
 export const TagsFilter = ({ value, onChange }: TagsFilterProps) => {
   const trpc = useTRPC();
+  const locale = useLocale();
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery(
       trpc.tags.getMany.infiniteQueryOptions(
         {
           limit: DEFAULT_LIMIT,
+          locale,
         },
         {
           getNextPageParam: (lastPage) => {

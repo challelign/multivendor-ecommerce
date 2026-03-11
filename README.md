@@ -8,7 +8,11 @@ npx payload generate:importmap
 
 (Important: You still need to ensure that when you create an Attribute, you actually assign it to the correct Subcategory within the Categories collection settings in the admin panel so that they show up.)
 
-First, run the development server:
+You can now add more translations to
+messages/en.json
+and
+messages/am.json
+as you add new features. The useTranslations hook is available in all client components, and getTranslations can be used in server components.
 
 ```bash
 npm run dev

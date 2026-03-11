@@ -58,6 +58,20 @@ export default buildConfig({
   db: mongooseAdapter({
     url: process.env.DATABASE_URL || "",
   }),
+  localization: {
+    locales: [
+      {
+        label: "English",
+        code: "en",
+      },
+      {
+        label: "Amharic",
+        code: "am",
+      },
+    ],
+    defaultLocale: "en",
+    fallback: true,
+  },
   sharp,
   plugins: [
     payloadCloudPlugin(),

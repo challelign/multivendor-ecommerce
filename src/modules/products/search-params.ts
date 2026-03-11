@@ -17,6 +17,11 @@ const params = {
   locations: parseAsArrayOf(parseAsString)
     .withOptions({ clearOnDefault: true })
     .withDefault([]),
+  search: parseAsString
+    .withOptions({
+      clearOnDefault: true,
+    })
+    .withDefault(""),
 };
 
 export const loadProductFilters = createLoader(params);

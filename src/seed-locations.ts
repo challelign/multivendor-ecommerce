@@ -30,15 +30,23 @@ const seedLocations = async () => {
       parentLocation = await payload.create({
         collection: "locations",
         data: {
-          name: region.name,
+          name: {
+            en: region.name,
+            am: region.name_am || region.name,
+          },
           slug: regionSlug,
           parent: null,
         },
-      });
+        locale: "all",
+      } as any);
       console.log(`Created region: ${region.name}`);
     }
 
-    for (const cityObj of region.cities as { name: string; slug: string }[]) {
+    for (const cityObj of region.cities as {
+      name: string;
+      name_am?: string;
+      slug: string;
+    }[]) {
       let citySlug =
         cityObj.slug || cityObj.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -68,11 +76,15 @@ const seedLocations = async () => {
         await payload.create({
           collection: "locations",
           data: {
-            name: cityObj.name,
+            name: {
+              en: cityObj.name,
+              am: cityObj.name_am || cityObj.name,
+            },
             slug: citySlug,
             parent: parentLocation.id,
           },
-        });
+          locale: "all",
+        } as any);
         console.log(`Created city: ${cityObj.name} in ${region.name}`);
       }
     }
@@ -80,11 +92,15 @@ const seedLocations = async () => {
 };
 
 try {
-  console.log("Starting locations seed...");
   await seedLocations();
   console.log("Locations seed completed successfully");
   process.exit(0);
-} catch (error) {
-  console.error("Locations seed failed", error);
+} catch (error: any) {
+  console.error("Locations seed failed");
+  if (error.data && error.data.errors) {
+    console.error(JSON.stringify(error.data.errors, null, 2));
+  } else {
+    console.error(error);
+  }
   process.exit(1);
 }

@@ -16,6 +16,7 @@ export const tenantsRouter = createTRPCRouter({
       const tenantsData = await ctx.db.find({
         collection: "tenants",
         depth: 1, // "tenant.image" is a type of "Media"
+        locale: ctx.locale as any,
         where: {
           slug: {
             equals: input.slug,

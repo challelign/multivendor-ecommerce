@@ -7,10 +7,16 @@ import { useParams } from "next/navigation";
 import { DEFAULT_BG_COLOR } from "@/modules/home/constants";
 import { BreadcrumbsNavigation } from "./breadcrumbs-navigation";
 
+import { useLocale } from "next-intl";
+import { useProductFilters } from "@/modules/products/hooks/use-product-filters";
+
 export const SearchFilters = () => {
   const trpc = useTRPC();
-  const { data } = useSuspenseQuery(trpc.categories.getMany.queryOptions());
-
+  const locale = useLocale();
+  const { data } = useSuspenseQuery(
+    trpc.categories.getMany.queryOptions({ locale }),
+  );
+  const [filters, setFilters] = useProductFilters();
   const params = useParams();
   const categoryParam = params.category as string | undefined;
   const activeCategory = categoryParam || "all";
@@ -33,7 +39,10 @@ export const SearchFilters = () => {
       className="px-4 lg:px-12 py-8 border-b flex flex-col gap-4 w-full"
       style={{ backgroundColor: activeCategoryColor }}
     >
-      <SearchInput />
+      <SearchInput
+        defaultValue={filters.search}
+        onChange={(value) => setFilters({ search: value })}
+      />
       {/* Mobile if we want to show categories  remove this div */}
       <div className="hidden lg:block">
         <Categories data={data} />
@@ -54,7 +63,7 @@ export const SearchFiltersSkeleton = () => {
       className="px-4 lg:px-12 py-8 border-b flex flex-col gap-4 w-full"
       style={{ backgroundColor: DEFAULT_BG_COLOR }}
     >
-      <SearchInput disable />
+      <SearchInput disabled onChange={() => {}} />
       <div className="hidden lg:block">
         <div className="h-11" />
       </div>

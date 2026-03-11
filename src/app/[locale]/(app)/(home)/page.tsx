@@ -28,20 +28,24 @@ import { loadProductFilters } from "@/modules/products/search-params";
 import { ProductListView } from "@/modules/products/ui/views/product-list-view";
 import { DEFAULT_LIMIT } from "@/constants";
 
+import { setRequestLocale } from "next-intl/server";
+
 interface Props {
   searchParams: Promise<SearchParams>;
+  params: Promise<{ locale: string }>;
 }
-const CategoryPage = async ({ searchParams }: Props) => {
+const CategoryPage = async ({ searchParams, params }: Props) => {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const filters = await loadProductFilters(searchParams);
   // const products = await caller.products.getMany();
 
-  console.log("filter", JSON.stringify(filters, null, 2));
   const queryClient = getQueryClient();
   // void queryClient.prefetchQuery(
   //   trpc.products.getMany.queryOptions({ ...filters, category }),
   // );
 
-  void queryClient.prefetchInfiniteQuery(
+  await queryClient.prefetchInfiniteQuery(
     trpc.products.getMany.infiniteQueryOptions({
       ...filters,
       limit: DEFAULT_LIMIT,

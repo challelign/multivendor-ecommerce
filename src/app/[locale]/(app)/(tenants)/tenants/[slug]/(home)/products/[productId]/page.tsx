@@ -6,15 +6,18 @@ import { getQueryClient, trpc } from "@/trpc/server";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 import { Suspense } from "react";
+import { setRequestLocale } from "next-intl/server";
+
 interface Props {
-  params: Promise<{ productId: string; slug: string }>;
+  params: Promise<{ productId: string; slug: string; locale: string }>;
 }
 
 const ProductPage = async ({ params }: Props) => {
-  const { productId, slug } = await params;
+  const { productId, slug, locale } = await params;
+  setRequestLocale(locale);
 
   const queryClient = getQueryClient();
-  void queryClient.prefetchQuery(trpc.tenants.getOne.queryOptions({ slug }));
+  await queryClient.prefetchQuery(trpc.tenants.getOne.queryOptions({ slug }));
   return (
     <div>
       <HydrationBoundary state={dehydrate(queryClient)}>

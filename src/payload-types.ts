@@ -105,10 +105,10 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'am') | ('en' | 'am')[];
   globals: {};
   globalsSelect: {};
-  locale: null;
+  locale: 'en' | 'am';
   user: User & {
     collection: 'users';
   };

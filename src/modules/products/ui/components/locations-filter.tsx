@@ -3,18 +3,22 @@ import { useTRPC } from "@/trpc/client";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LoaderIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface LocationFilterProps {
   value?: string[] | null;
   onChange: (value: string[]) => void;
 }
 export const LocationsFilter = ({ value, onChange }: LocationFilterProps) => {
+  const t = useTranslations("Common");
+  const locale = useLocale();
   const trpc = useTRPC();
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery(
       trpc.locations.getMany.infiniteQueryOptions(
         {
           limit: DEFAULT_LIMIT,
+          locale,
         },
         {
           getNextPageParam: (lastPage) => {
@@ -25,11 +29,11 @@ export const LocationsFilter = ({ value, onChange }: LocationFilterProps) => {
     );
 
   console.log("LOcation", data);
-  const onClick = (location: string) => {
-    if (value?.includes(location)) {
-      onChange(value?.filter((loc) => loc !== location) || []);
+  const onClick = (slug: string) => {
+    if (value?.includes(slug)) {
+      onChange(value?.filter((loc) => loc !== slug) || []);
     } else {
-      onChange([...(value || []), location]);
+      onChange([...(value || []), slug]);
     }
   };
 
@@ -45,12 +49,12 @@ export const LocationsFilter = ({ value, onChange }: LocationFilterProps) => {
             <div
               key={`${loc.id}-${pageIndex}-${locIndex}`}
               className="flex items-center justify-between cursor-pointer"
-              onClick={() => onClick(loc.name)}
+              onClick={() => onClick(loc.slug)}
             >
               <p className="font-medium">{loc.name}</p>
               <Checkbox
-                checked={value?.includes(loc.name)}
-                onCheckedChange={() => onClick(loc.name)}
+                checked={value?.includes(loc.slug)}
+                onCheckedChange={() => onClick(loc.slug)}
               />
             </div>
           )),
@@ -62,7 +66,7 @@ export const LocationsFilter = ({ value, onChange }: LocationFilterProps) => {
           onClick={() => fetchNextPage()}
           className="underline font-medium justify-start text-start disabled:opacity-50 cursor-pointer"
         >
-          Load more...
+          {t("loadMore")}
         </button>
       )}
     </div>

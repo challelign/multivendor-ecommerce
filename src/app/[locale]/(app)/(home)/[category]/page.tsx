@@ -5,31 +5,38 @@ import { loadProductFilters } from "@/modules/products/search-params";
 import { ProductListView } from "@/modules/products/ui/views/product-list-view";
 import { DEFAULT_LIMIT } from "@/constants";
 
+import { setRequestLocale } from "next-intl/server";
+
 interface Props {
+  params: Promise<{
+    category: string;
+    locale: string;
+  }>;
   searchParams: Promise<SearchParams>;
-  params: Promise<{ slug: string }>;
 }
-
-const SlugPage = async ({ searchParams, params }: Props) => {
-  const { slug } = await params;
-
+const CategoryPage = async ({ params, searchParams }: Props) => {
+  const { category, locale } = await params;
+  setRequestLocale(locale);
   const filters = await loadProductFilters(searchParams);
+  // const products = await caller.products.getMany();
 
-  console.log("filter", JSON.stringify(filters, null, 2));
   const queryClient = getQueryClient();
+  // void queryClient.prefetchQuery(
+  //   trpc.products.getMany.queryOptions({ ...filters, category }),
+  // );
 
-  void queryClient.prefetchInfiniteQuery(
+  await queryClient.prefetchInfiniteQuery(
     trpc.products.getMany.infiniteQueryOptions({
       ...filters,
-      tenantSlug: slug,
+      category,
       limit: DEFAULT_LIMIT,
     }),
   );
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ProductListView tenantSlug={slug} narrowView />
+      <ProductListView category={category} />
     </HydrationBoundary>
   );
 };
 
-export default SlugPage;
+export default CategoryPage;

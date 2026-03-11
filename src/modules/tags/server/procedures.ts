@@ -8,6 +8,7 @@ export const tagsRouter = createTRPCRouter({
       z.object({
         cursor: z.number().default(1),
         limit: z.number().default(FILTER_LIMIT),
+        locale: z.string().optional(),
       }),
     )
 
@@ -16,6 +17,7 @@ export const tagsRouter = createTRPCRouter({
         collection: "tags",
         page: input.cursor,
         limit: input.limit,
+        locale: ctx.locale as any,
       });
 
       return data;

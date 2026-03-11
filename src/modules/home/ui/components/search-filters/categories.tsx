@@ -7,12 +7,14 @@ import { cn } from "@/lib/utils";
 import { useParams } from "next/navigation";
 import { CategoriesSidebar } from "./categories-sidebar";
 import { CategoriesGetManyOutput } from "@/modules/categories/types";
+import { useTranslations } from "next-intl";
 
 interface Props {
   data: CategoriesGetManyOutput;
 }
 
 export const Categories = ({ data }: Props) => {
+  const t = useTranslations("Common");
   const params = useParams();
 
   //containerRef: Reference to the visible category bar. Used to measure how much horizontal space is available.
@@ -122,7 +124,7 @@ export const Categories = ({ data }: Props) => {
             )}
             onClick={() => setIsSidebarOpen(true)}
           >
-            View All
+            {t("viewAll")}
             <ListFilterIcon className="ml-2" />
           </Button>
         </div>

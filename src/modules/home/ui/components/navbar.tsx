@@ -2,13 +2,14 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Poppins } from "next/font/google";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { ReactNode, useState } from "react";
 import { MenuIcon } from "lucide-react";
 import { useTRPC } from "@/trpc/client";
 import { useQuery } from "@tanstack/react-query";
 import NavbarSidebar from "./navbar-sidebar";
+import { useTranslations } from "next-intl";
+import LocaleSwitcher from "@/components/locale-switcher";
 
 interface NavbarItemProps {
   href: string;
@@ -29,89 +30,92 @@ const NavbarItem = ({ href, children, isActive }: NavbarItemProps) => {
         isActive && "bg-black text-white hover:bg-black hover:text-white",
       )}
     >
-      <Link href={href}>{children}</Link>
+      <Link href={href as any}>{children}</Link>
     </Button>
   );
 };
 
-const navbarItems = [
-  { href: "/", children: "Home" },
-  { href: "/about", children: "About" },
-  { href: "/features", children: "Features" },
-  { href: "/pricing", children: "Pricing" },
-  { href: "/contacts", children: "Contacts" },
-];
 export const Navbar = () => {
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const trpc = useTRPC();
   const session = useQuery(trpc.auth.session.queryOptions());
+  const t = useTranslations("Navigation");
+
+  const navbarItems = [
+    { href: "/", children: t("home") },
+    { href: "/about", children: t("about") },
+    { href: "/features", children: t("features") },
+    { href: "/pricing", children: t("pricing") },
+    { href: "/contacts", children: t("contact") },
+  ];
+
   return (
-    <nav className="flex h-20 border-b justify-between font-medium bg-white">
-      <Link href="/" className="pl-6 flex items-center">
-        <span className={cn("text-5xl font-semibold", poppins.className)}>
-          hulubedej
-        </span>
-      </Link>
+    <nav className="flex h-20 border-b justify-between font-medium bg-white ">
+      <div className="flex">
+        <Link href="/" className="pl-6 flex items-center">
+          <span className={cn("text-5xl font-semibold", poppins.className)}>
+            hulubedej
+          </span>
+        </Link>
+      </div>
 
       <NavbarSidebar
         items={navbarItems}
         open={isSidebarOpen}
         onOpenChange={setIsSidebarOpen}
       />
-      <div className="items-center gap-4 hidden lg:flex">
-        {navbarItems.map((item) => (
-          <NavbarItem
-            key={item.href}
-            href={item.href}
-            isActive={pathname === item.href}
+      <div className="flex">
+        <div className="items-center gap-4 hidden lg:flex ">
+          {navbarItems.map((item) => (
+            <NavbarItem
+              key={item.href}
+              href={item.href}
+              isActive={pathname === item.href}
+            >
+              {item.children}
+            </NavbarItem>
+          ))}
+        </div>
+
+        <div className="flex  pl-5">
+          <LocaleSwitcher />
+        </div>
+
+        {session.data?.user ? (
+          <Button
+            asChild
+            variant="outline"
+            className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-black hover:bg-pink-400 transition-colors text-lg text-white hover:text-white  "
           >
-            {item.children}
-          </NavbarItem>
-        ))}
+            <Link href="/admin">{t("dashboard")}</Link>
+          </Button>
+        ) : (
+          <>
+            <div className="hidden lg:flex">
+              <Button
+                asChild
+                variant="secondary"
+                className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-white hover:bg-pink-400 transition-colors text-lg  "
+              >
+                <Link prefetch href="/sign-in">
+                  {t("login")}
+                </Link>
+              </Button>
+
+              <Button
+                asChild
+                variant="outline"
+                className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-black hover:bg-pink-400 transition-colors text-lg text-white hover:text-white  "
+              >
+                <Link prefetch href="/sign-up">
+                  {t("startSelling")}
+                </Link>
+              </Button>
+            </div>
+          </>
+        )}
       </div>
-      <div className="flex lg:hidden items-center justify-center">
-        <Button
-          variant="ghost"
-          className="size-12 border-transparent bg-white"
-          aria-label="Open menu"
-          onClick={() => setIsSidebarOpen(true)}
-        >
-          <MenuIcon />
-        </Button>
-      </div>
-      {session.data?.user ? (
-        <Button
-          asChild
-          variant="outline"
-          className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-black hover:bg-pink-400 transition-colors text-lg text-white hover:text-white  "
-        >
-          <Link href="/admin"> Dashboard</Link>
-        </Button>
-      ) : (
-        <>
-          <div className="hidden lg:flex">
-            <Button
-              asChild
-              variant="secondary"
-              className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-white hover:bg-pink-400 transition-colors text-lg  "
-            >
-              <Link prefetch href="/sign-in">
-                Login
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-black hover:bg-pink-400 transition-colors text-lg text-white hover:text-white  "
-            >
-              <Link prefetch href="/sign-up">
-                Start Selling
-              </Link>
-            </Button>
-          </div>
-        </>
-      )}
     </nav>
   );
 };

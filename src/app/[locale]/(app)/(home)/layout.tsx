@@ -8,13 +8,18 @@ import {
 } from "@/modules/home/ui/components/search-filters";
 import { Suspense } from "react";
 
+import { setRequestLocale } from "next-intl/server";
+
 interface Props {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }
-const Layout = async ({ children }: Props) => {
+const Layout = async ({ children, params }: Props) => {
+  const { locale } = await params;
+  setRequestLocale(locale);
   // this hepls to prefetch the data on server side
   const queryClient = getQueryClient();
-  void queryClient.prefetchQuery(trpc.categories.getMany.queryOptions());
+  await queryClient.prefetchQuery(trpc.categories.getMany.queryOptions());
 
   return (
     <div className="flex flex-col min-h-screen">

@@ -1,0 +1,70 @@
+{
+  "HomePage": {
+    "title": "Welcome to our Multi-Vendor Marketplace",
+    "description": "Find the best products from various vendors."
+  },
+  "Navigation": {
+    "home": "Home",
+    "shop": "Shop",
+    "categories": "Categories",
+    "about": "About Us",
+    "features": "Features",
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "login": "Login",
+    "startSelling": "Start Selling",
+    "dashboard": "Dashboard"
+  },
+  "Common": {
+    "search": "Search...",
+    "searchPlaceholder": "Search products",
+    "addToCart": "Add to Cart",
+    "buyNow": "Buy Now",
+    "price": "Price",
+    "etb": "ETB",
+    "filter": "Filters",
+    "clear": "Clear",
+    "categories": "Categories",
+    "locations": "Locations",
+    "tags": "Tags",
+    "minPrice": "Minimum Price",
+    "maxPrice": "Maximum Price",
+    "language": "Language",
+    "viewAll": "View All",
+    "back": "Back",
+    "loadMore": "Load more...",
+    "library": "Library"
+  },
+  "ProductList": {
+    "title": "Curated for you"
+  },
+
+  "LoginPage": {
+    "loginDescription": "Welcome back",
+    "loginButton": "Log in",
+    "loginLink": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "signupLink": "Sign up",
+    "username": "Username",
+    "signUpDesciption": "Join over 1,500 creators and product sellers earning money on hulubedej.",
+    "signupButton": "Create account",
+    "tenatShop": "Your product shop will be available at ",
+    "loginSuccess": "You have successfully logged in",
+    "signupSuccess": "You have successfully created your shop"
+  },
+  "SortBy": {
+    "curated": "Curated",
+    "trending": "Trending",
+    "hotNew": "Hot & New"
+  },
+  "Validation": {
+    "invalidEmail": "Invalid email address",
+    "passwordRequired": "Password is required",
+    "passwordMin": "Password must be at least 6 characters",
+    "usernameMin": "Username must be at least 3 characters",
+    "usernameMax": "Username must be less than 63 characters",
+    "usernameRegex": "Username can only contain lowercase letters, numbers and hyphens. It must start and end with a letter or number",
+    "usernameHyphens": "Username cannot contain consecutive hyphens"
+  }
+}

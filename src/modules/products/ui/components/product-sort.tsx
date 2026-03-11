@@ -3,10 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useProductFilters } from "../../hooks/use-product-filters";
+import { useTranslations } from "next-intl";
 
 export const ProductSort = () => {
   const [filters, setFilters] = useProductFilters();
-
+  const t = useTranslations("SortBy");
   return (
     <div className="flex items-center gap-2">
       <div className="flex items-center gap-2">
@@ -21,7 +22,7 @@ export const ProductSort = () => {
           variant="secondary"
           onClick={() => setFilters({ sort: "curated" })}
         >
-          Curated
+          {t("curated")}
         </Button>
         {/* Trending */}
         <Button
@@ -34,7 +35,7 @@ export const ProductSort = () => {
           variant="secondary"
           onClick={() => setFilters({ sort: "trending" })}
         >
-          Trending
+          {t("trending")}
         </Button>
         {/* Hot and new */}
         <Button
@@ -47,7 +48,7 @@ export const ProductSort = () => {
           variant="secondary"
           onClick={() => setFilters({ sort: "hot_and_new" })}
         >
-          Hot & New
+          {t("hotNew")}
         </Button>
       </div>
     </div>

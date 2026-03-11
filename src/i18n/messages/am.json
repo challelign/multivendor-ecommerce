@@ -1,0 +1,71 @@
+{
+  "HomePage": {
+    "title": "እንኳን ወደ ባለብዙ-ሻጭ የገበያ ቦታችን በደህና መጡ",
+    "description": "ከተለያዩ ሻጮች ምርጥ ምርቶችን ያግኙ።"
+  },
+  "Navigation": {
+    "home": "መነሻ",
+    "shop": "ሱቅ",
+    "categories": "ምድቦች",
+    "about": "ስለ እኛ",
+    "features": "ልዩ መገለጫዎች",
+    "pricing": "የዋጋ ዝርዝር",
+    "contact": "ያግኙን",
+    "login": "ይግቡ",
+    "startSelling": "መሸጥ ይጀምሩ",
+    "dashboard": "ዳሽቦርድ"
+  },
+  "Common": {
+    "search": "ፈልግ...",
+    "searchPlaceholder": "ምርቶችን ይፈልጉ",
+    "addToCart": "ወደ ጋሪ ጨምር",
+    "buyNow": "አሁን ግዛ",
+    "price": "ዋጋ",
+    "etb": "ብር",
+    "filter": "ማጣሪያዎች",
+    "clear": "አጽዳ",
+    "categories": "ምድቦች",
+    "locations": "አካባቢዎች",
+    "tags": "መለያዎች",
+    "minPrice": "ዝቅተኛው ዋጋ",
+    "maxPrice": "ከፍተኛው ዋጋ",
+    "language": "ቋንቋ",
+    "viewAll": "ሁሉንም ይመልከቱ",
+    "back": "ተመለስ",
+    "loadMore": "ተጨማሪ ጫን...",
+    "library": "ቤተ-መጽሐፍት"
+  },
+  "ProductList": {
+    "title": "ለእርስዎ የተመረጡ"
+  },
+  "LoginPage": {
+    "loginDescription": "እንኳን ደህና መጡ",
+    "loginButton": "ግባ",
+    "loginLink": "ግባ",
+
+    "email": "ኢሜይል",
+    "password": "የይለፍ ቃል",
+    "signupLink": "ይመዝገቡ",
+    "username": "የተጠቃሚ ስም",
+    "signUpDesciption": "በ hulubedej ላይ ገንዘብ እያገኙ ከሚገኙ 1,500 በላይ ፈጣሪዎችና የምርት ሻጮች ጋር ይቀላቀሉ።",
+    "signupButton": "መለያ ይፍጠሩ",
+    "tenatShop": "የእርስዎ የምርት መደብር በዚህ አድራሻ ይገኛል ",
+    "loginSuccess": "በትክክል ገብተዋል",
+    "signupSuccess": "የእርስዎ ሱቅ በትክክል ተፈጥሯል"
+  },
+
+  "SortBy": {
+    "curated": "የተመረጡ",
+    "trending": "በታዋቂነት ላይ",
+    "hotNew": "አዲስ እና ታዋቂ"
+  },
+  "Validation": {
+    "invalidEmail": "ትክክለኛ ያልሆነ ኢሜይል",
+    "passwordRequired": "የይለፍ ቃል ያስፈልጋል",
+    "passwordMin": "የይለፍ ቃል ቢያንስ 6 ቁምፊዎች መሆን አለበት",
+    "usernameMin": "የተጠቃሚ ስም ቢያንስ 3 ቁምፊዎች መሆን አለበት",
+    "usernameMax": "የተጠቃሚ ስም ከ 63 ቁምፊዎች ያነሰ መሆን አለበት",
+    "usernameRegex": "የተጠቃሚ ስም ትናንሽ ፊደላትን፣ ቁጥሮችን እና ሃይፈን (-) ብቻ ሊይዝ ይችላል። በፊደል ወይም በቁጥር መጀመር እና መጨረስ አለበት",
+    "usernameHyphens": "የተጠቃሚ ስም ተከታታይ ሃይፈን (-) ሊይዝ አይችልም"
+  }
+}

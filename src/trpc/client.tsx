@@ -33,11 +33,21 @@ function getUrl() {
   })();
   return `${base}/api/trpc`;
 }
+import { useLocale } from "next-intl";
+import { useEffect, useRef } from "react";
+
 export function TRPCReactProvider(
   props: Readonly<{
     children: React.ReactNode;
   }>,
 ) {
+  const locale = useLocale();
+  const localeRef = useRef(locale);
+
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
+
   // NOTE: Avoid useState when initializing the query client if you don't
   //       have a suspense boundary between this and the code that may
   //       suspend because React will throw away the client on the initial
@@ -49,6 +59,11 @@ export function TRPCReactProvider(
         httpBatchLink({
           transformer: superjson,
           url: getUrl(),
+          headers: () => {
+            return {
+              "x-trpc-locale": localeRef.current,
+            };
+          },
         }),
       ],
     }),

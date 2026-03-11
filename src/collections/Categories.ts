@@ -6,11 +6,29 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: "name",
   },
+  labels: {
+    singular: {
+      en: "Category",
+      am: "ምድብ",
+    },
+    plural: {
+      en: "Categories",
+      am: "ምድቦች",
+    },
+  },
   fields: [
     {
       name: "name",
       type: "text",
       required: true,
+      localized: true,
+      validate: (val: any) => {
+        if (typeof val === "object" && val !== null) {
+          if (val.en || val.am) return true;
+        }
+        if (typeof val === "string" && val.length > 0) return true;
+        return "Name is required";
+      },
     },
     {
       name: "slug",

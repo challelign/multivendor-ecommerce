@@ -24,12 +24,15 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import z from "zod";
 import { Poppins } from "next/font/google";
+import { useTranslations } from "next-intl";
+
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["700"],
 });
 
 export const SignUpView = () => {
+  const t = useTranslations("LoginPage");
   const router = useRouter();
 
   const trpc = useTRPC();
@@ -41,7 +44,7 @@ export const SignUpView = () => {
       },
       onSuccess: async () => {
         await queryClient.invalidateQueries(trpc.auth.session.queryFilter());
-        toast.success("Your are successfully create your own shop");
+        toast.success(t("signupSuccess"));
         router.push("/");
       },
     }),
@@ -90,26 +93,23 @@ export const SignUpView = () => {
                 className="text-base border-none underline"
               >
                 <Link prefetch href="/sign-in">
-                  Sign in
+                  {t("loginLink")}
                 </Link>
               </Button>
             </div>
-            <h1 className="text-4xl font-medium">
-              Join over 1,500 creators and product sellers earning money on
-              hulubedej.
-            </h1>
+            <h1 className="text-4xl font-medium">{t("signUpDesciption")}</h1>
             <FormField
               name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-base">Username</FormLabel>
+                  <FormLabel className="text-base"> {t("username")}</FormLabel>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
                   <FormDescription
                     className={cn("hidden", showPreview && "block")}
                   >
-                    Your product shop will be available at&nbsp;
+                    {t("tenatShop")} &nbsp;
                     {/* TODO: Use proper method to generate preview url */}
                     <strong>{username}</strong>.shop.com
                   </FormDescription>
@@ -121,7 +121,7 @@ export const SignUpView = () => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-base">Email</FormLabel>
+                  <FormLabel className="text-base"> {t("email")}</FormLabel>
                   <FormControl>
                     <Input {...field} type="email" />
                   </FormControl>
@@ -133,7 +133,7 @@ export const SignUpView = () => {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-base">Password</FormLabel>
+                  <FormLabel className="text-base"> {t("password")}</FormLabel>
                   <FormControl>
                     <Input {...field} type="password" />
                   </FormControl>
@@ -148,7 +148,7 @@ export const SignUpView = () => {
               variant="elevated"
               className="bg-black text-white hover:bg-pink-400 hover:text-primary"
             >
-              Create account
+              {t("signupButton")}
             </Button>
           </form>
         </Form>

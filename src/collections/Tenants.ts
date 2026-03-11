@@ -6,14 +6,32 @@ export const Tenants: CollectionConfig = {
   admin: {
     useAsTitle: "slug",
   },
+  labels: {
+    singular: {
+      en: "Store",
+      am: "ሱቅ",
+    },
+    plural: {
+      en: "Stores",
+      am: "ሱቆች",
+    },
+  },
   fields: [
     {
       name: "name",
       required: true,
       type: "text",
+      localized: true,
       label: "Store Name",
       admin: {
         description: "This is the name of the store (e.g. Hien's Store)",
+      },
+      validate: (val: any) => {
+        if (typeof val === "object" && val !== null) {
+          if (val.en || val.am) return true;
+        }
+        if (typeof val === "string" && val.length > 0) return true;
+        return "Store name is required";
       },
     },
     {

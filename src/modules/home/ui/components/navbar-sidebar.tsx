@@ -7,9 +7,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import LocaleSwitcher from "@/components/locale-switcher";
 
 interface NavbarItem {
   href: string;
@@ -24,7 +25,8 @@ interface Props {
 }
 const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
   const params = usePathname();
-  console.log(items);
+  const t = useTranslations("Navigation");
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="p-0 transform-none">
@@ -35,7 +37,7 @@ const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
           {items.map((item) => (
             <Link
               key={item.href}
-              href={item.href}
+              href={item.href as any}
               onClick={() => onOpenChange(false)}
               className={cn(
                 "w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium",
@@ -53,7 +55,7 @@ const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
               href="/sign-in"
               className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium"
             >
-              Login
+              {t("login")}
             </Link>
 
             <Link
@@ -61,8 +63,11 @@ const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
               href="/sign-up"
               className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium"
             >
-              Start selling
+              {t("startSelling")}
             </Link>
+          </div>
+          <div className="p-4 border-t mt-auto">
+            <LocaleSwitcher />
           </div>
         </ScrollArea>
       </SheetContent>

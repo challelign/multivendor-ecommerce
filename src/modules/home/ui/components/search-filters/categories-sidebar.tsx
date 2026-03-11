@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import { useTRPC } from "@/trpc/client";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CategoriesGetManyOutput } from "@/modules/categories/types";
+import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 
 interface Props {
   open: boolean;
@@ -18,10 +20,14 @@ interface Props {
   // data: CustomCategory[];
 }
 export const CategoriesSidebar = ({ open, onOpenChange }: Props) => {
+  const t = useTranslations("Common");
   const router = useRouter();
 
   const trpc = useTRPC();
-  const { data } = useSuspenseQuery(trpc.categories.getMany.queryOptions());
+  const locale = useLocale();
+  const { data } = useSuspenseQuery(
+    trpc.categories.getMany.queryOptions({ locale }),
+  );
 
   const [parentCategories, setParentCategories] =
     useState<CategoriesGetManyOutput | null>(null);
@@ -75,7 +81,7 @@ export const CategoriesSidebar = ({ open, onOpenChange }: Props) => {
         style={{ backgroundColor }}
       >
         <SheetHeader className="p-4 border-b ">
-          <SheetTitle>Categories</SheetTitle>
+          <SheetTitle>{t("categories")}</SheetTitle>
         </SheetHeader>
         <ScrollArea className="flex flex-col overflow-auto h-full pb-2">
           {parentCategories && (
@@ -84,7 +90,7 @@ export const CategoriesSidebar = ({ open, onOpenChange }: Props) => {
               className="cursor-pointer w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium"
             >
               <ChevronLeftIcon className="size-4 mr-2" />
-              Back
+              {t("back")}
             </button>
           )}
           {currentCategories?.map((category) => (

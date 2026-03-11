@@ -6,6 +6,16 @@ export const Tags: CollectionConfig = {
   admin: {
     useAsTitle: "name",
   },
+  labels: {
+    singular: {
+      en: "Tag",
+      am: "መለያ",
+    },
+    plural: {
+      en: "Tags",
+      am: "መለያዎች",
+    },
+  },
 
   fields: [
     {
@@ -13,6 +23,7 @@ export const Tags: CollectionConfig = {
       type: "text",
       required: true,
       unique: true,
+      localized: true,
     },
     /**
      * Bidirectional relationship risks data inconsistency.

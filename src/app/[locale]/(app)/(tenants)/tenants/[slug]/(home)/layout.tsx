@@ -5,9 +5,11 @@ import { Navbar, NavbarSkeleton } from "@/modules/tenants/ui/components/navbar";
 import { Footer } from "@/modules/tenants/ui/components/footer";
 import { Suspense } from "react";
 
+import { setRequestLocale } from "next-intl/server";
+
 interface LayoutProps {
   children: React.ReactNode;
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
 }
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -15,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 const RootLayout = async ({ children, params }: LayoutProps) => {
-  const { slug } = await params;
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
 
   const queryClient = getQueryClient();
-  void queryClient.prefetchQuery(trpc.tenants.getOne.queryOptions({ slug }));
+  await queryClient.prefetchQuery(trpc.tenants.getOne.queryOptions({ slug }));
   return (
     <div className="min-h-screen bg-[#F4F4F0] flex flex-col">
       <HydrationBoundary state={dehydrate(queryClient)}>

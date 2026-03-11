@@ -6,6 +6,16 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: "name",
   },
+  labels: {
+    singular: {
+      en: "Product",
+      am: "ምርት",
+    },
+    plural: {
+      en: "Products",
+      am: "ምርቶች",
+    },
+  },
   hooks: {
     beforeChange: [validateProductAttributes],
   },
@@ -23,6 +33,7 @@ export const Products: CollectionConfig = {
                   name: "name",
                   type: "text",
                   required: true,
+                  localized: true,
                   admin: {
                     width: "50%",
                   },
@@ -42,6 +53,7 @@ export const Products: CollectionConfig = {
               name: "description",
               type: "textarea",
               required: true,
+              localized: true,
             },
             {
               type: "row",

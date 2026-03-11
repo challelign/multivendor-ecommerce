@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import type { AppRouter } from "@/trpc/routers/_app";
 import { Poppins } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -33,6 +34,7 @@ const poppins = Poppins({
 });
 
 export const SignInView = () => {
+  const t = useTranslations("LoginPage");
   const router = useRouter();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -43,7 +45,7 @@ export const SignInView = () => {
       },
       onSuccess: async () => {
         await queryClient.invalidateQueries(trpc.auth.session.queryFilter());
-        toast.success("Your are successfully loggedin");
+        toast.success(t("loginSuccess"));
         router.push("/");
       },
     }),
@@ -86,16 +88,16 @@ export const SignInView = () => {
                 className="text-base border-none underline"
               >
                 <Link prefetch href="/sign-up">
-                  Sign up
+                  {t("signupLink")}
                 </Link>
               </Button>
             </div>
-            <h1 className="text-4xl font-medium">Welcome back to Cha.</h1>
+            <h1 className="text-4xl font-medium"> {t("loginDescription")}</h1>
             <FormField
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-base">Email</FormLabel>
+                  <FormLabel className="text-base"> {t("email")}</FormLabel>
                   <FormControl>
                     <Input {...field} type="email" />
                   </FormControl>
@@ -107,7 +109,7 @@ export const SignInView = () => {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-base">Password</FormLabel>
+                  <FormLabel className="text-base"> {t("password")}</FormLabel>
                   <FormControl>
                     <Input {...field} type="password" />
                   </FormControl>
@@ -122,7 +124,7 @@ export const SignInView = () => {
               variant="elevated"
               className="bg-black text-white hover:bg-pink-400 hover:text-primary"
             >
-              Log in
+              {t("loginButton")}
             </Button>
           </form>
         </Form>
