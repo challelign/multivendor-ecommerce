@@ -51,7 +51,15 @@
     "signupButton": "Create account",
     "tenatShop": "Your product shop will be available at ",
     "loginSuccess": "You have successfully logged in",
-    "signupSuccess": "You have successfully created your shop"
+    "signupSuccess": "You have successfully created your shop",
+    "sidebarTitle1": "Explore the best marketplace in Ethiopia.",
+    "sidebarSubtitle1": "Join thousands of satisfied shoppers and sellers. Fast delivery, secure payments, and premium localized experience.",
+    "sidebarTitle2": "Fast and Secure Delivery.",
+    "sidebarSubtitle2": "Get your products delivered to your doorstep with speed and security. We prioritize your convenience.",
+    "sidebarTitle3": "Join over 1,500 Creators.",
+    "sidebarSubtitle3": "Earning money on hulubedej has never been easier. Start your business today with our powerful tools.",
+    "members": "5k+ Members",
+    "growing": "Growing everyday"
   },
   "SortBy": {
     "curated": "Curated",

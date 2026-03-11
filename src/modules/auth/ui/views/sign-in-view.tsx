@@ -28,9 +28,11 @@ import { Poppins } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
+import { AuthSidebar } from "../components/auth-sidebar";
+
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["700"],
+  weight: ["700", "400"],
 });
 
 export const SignInView = () => {
@@ -65,78 +67,100 @@ export const SignInView = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-5">
-      <div className="bg-[#F4F4F0] h-screen w-full lg:col-span-3 overflow-y-auto">
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="flex flex-col gap-8 p-4 lg:p-16"
-          >
-            {/* <div className="flex items-center justify-between mb-8"> */}
-            <div className="flex items-center justify-between mb-4">
-              <Link href="/">
-                <span
-                  className={cn("text-2xl font-semibold", poppins.className)}
-                >
-                  hulubedej
-                </span>
-              </Link>
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="text-base border-none underline"
-              >
-                <Link prefetch href="/sign-up">
-                  {t("signupLink")}
-                </Link>
-              </Button>
-            </div>
-            <h1 className="text-4xl font-medium"> {t("loginDescription")}</h1>
-            <FormField
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base"> {t("email")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="email" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base"> {t("password")}</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="password" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button
-              disabled={isPending}
-              type="submit"
-              size="lg"
-              variant="elevated"
-              className="bg-black text-white hover:bg-pink-400 hover:text-primary"
+    <div className="flex flex-col lg:flex-row min-h-screen">
+      <div className="bg-[#FAF9F6] w-full lg:flex-1 overflow-y-auto flex flex-col justify-center">
+        <div className="w-full max-w-xl mx-auto p-8 lg:p-20">
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex flex-col gap-10"
             >
-              {t("loginButton")}
-            </Button>
-          </form>
-        </Form>
+              <div className="flex items-center justify-between mb-2">
+                <Link href="/">
+                  <span
+                    className={cn(
+                      "text-2xl font-bold tracking-tight",
+                      poppins.className,
+                    )}
+                  >
+                    hulubedej
+                  </span>
+                </Link>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="text-base border-none hover:bg-transparent hover:underline px-0"
+                >
+                  <Link prefetch href="/sign-up">
+                    {t("signupLink")}
+                  </Link>
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="text-5xl font-bold tracking-tight text-neutral-900">
+                  {t("loginDescription")}
+                </h1>
+                <p className="text-neutral-500 text-lg">
+                  Welcome back! Please enter your details.
+                </p>
+              </div>
+
+              <div className="space-y-6">
+                <FormField
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
+                        {t("email")}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="email"
+                          className="h-14 text-lg bg-white border-neutral-200 focus:ring-black rounded-2xl"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
+                        {t("password")}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="password"
+                          className="h-14 text-lg bg-white border-neutral-200 focus:ring-black rounded-2xl"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <Button
+                disabled={isPending}
+                type="submit"
+                size="lg"
+                className="h-16 text-lg font-bold bg-black text-white hover:bg-pink-400 hover:text-black rounded-2xl shadow-xl transition-all active:scale-95"
+              >
+                {t("loginButton")}
+              </Button>
+            </form>
+          </Form>
+        </div>
       </div>
-      <div
-        className="h-screen w-full lg:col-span-2 hidden lg:block"
-        style={{
-          backgroundImage: "url('/auth-bg.png')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      />
+      <div className="hidden lg:block lg:w-[40%]">
+        <AuthSidebar />
+      </div>
     </div>
   );
 };
