@@ -80,7 +80,7 @@ export default buildConfig({
         products: {},
       },
       tenantsArrayField: {
-        includeDefaultField: false,
+        includeDefaultField: true,
       },
       userHasAccessToAllTenants: (user) =>
         Boolean(user?.roles?.includes("super-admin")),

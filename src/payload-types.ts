@@ -190,6 +190,10 @@ export interface Tenant {
    * You cannot create product until you submit your Stripe details
    */
   stripeDetailsSubmitted?: boolean | null;
+  /**
+   * Primary brand color (Hex Code) for this store's theme.
+   */
+  themeColor?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -569,6 +573,7 @@ export interface TenantsSelect<T extends boolean = true> {
   image?: T;
   stripeAccountId?: T;
   stripeDetailsSubmitted?: T;
+  themeColor?: T;
   updatedAt?: T;
   createdAt?: T;
 }

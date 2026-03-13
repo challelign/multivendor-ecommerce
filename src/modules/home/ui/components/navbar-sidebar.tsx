@@ -11,6 +11,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import LocaleSwitcher from "@/components/locale-switcher";
+import { motion, AnimatePresence } from "framer-motion";
+import { LogIn, UserPlus, Menu } from "lucide-react";
 
 interface NavbarItem {
   href: string;
@@ -23,53 +25,79 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
 const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
-  const params = usePathname();
+  const pathname = usePathname();
   const t = useTranslations("Navigation");
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" className="p-0 transform-none">
-        <SheetHeader className="p-4 border-b">
-          <SheetTitle>Menu</SheetTitle>
+      <SheetContent
+        side="left"
+        className="p-0 flex flex-col w-[300px] sm:w-[350px] border-r-0"
+      >
+        <SheetHeader className="p-6 border-b bg-neutral-50/50">
+          <SheetTitle className="flex items-center gap-2 text-xl font-bold">
+            <Menu className="size-5 text-primary" />
+            {t("home")} Menu
+          </SheetTitle>
         </SheetHeader>
-        <ScrollArea className="flex flex-col overflow-y-auto h-full pb-2">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href as any}
-              onClick={() => onOpenChange(false)}
-              className={cn(
-                "w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium",
-                item.href === params &&
-                  "bg-black text-white hover:bg-black hover:text-white",
-              )}
-            >
-              {item.children}
-            </Link>
-          ))}
 
-          <div className="border-t">
+        <ScrollArea className="flex-1">
+          <div className="flex flex-col p-4 gap-1">
+            <AnimatePresence>
+              {open &&
+                items.map((item, index) => (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <Link
+                      href={item.href as any}
+                      onClick={() => onOpenChange(false)}
+                      className={cn(
+                        "group w-full text-left px-4 py-3 rounded-xl transition-all duration-200 flex items-center text-base font-medium",
+                        item.href === pathname
+                          ? "bg-primary/5 text-primary"
+                          : "text-neutral-600 hover:bg-neutral-100/80 hover:text-black",
+                      )}
+                    >
+                      {item.children}
+                    </Link>
+                  </motion.div>
+                ))}
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-4 pt-4 border-t px-4 flex flex-col gap-1">
             <Link
               onClick={() => onOpenChange(false)}
               href="/sign-in"
-              className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium"
+              className="group w-full text-left px-4 py-3 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-base font-medium text-neutral-600 hover:text-black transition-all"
             >
+              <LogIn className="size-5 text-neutral-400 group-hover:text-black" />
               {t("login")}
             </Link>
 
             <Link
               onClick={() => onOpenChange(false)}
               href="/sign-up"
-              className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center text-base font-medium"
+              className="group w-full text-left px-4 py-3 rounded-xl bg-black text-white hover:bg-neutral-800 flex items-center gap-3 text-base font-medium transition-all"
             >
+              <UserPlus className="size-5" />
               {t("startSelling")}
             </Link>
           </div>
-          <div className="p-4 border-t mt-auto">
-            <LocaleSwitcher />
-          </div>
         </ScrollArea>
+
+        <div className="p-6 border-t bg-neutral-50/50 mt-auto">
+          <p className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">
+            Language
+          </p>
+          <LocaleSwitcher />
+        </div>
       </SheetContent>
     </Sheet>
   );

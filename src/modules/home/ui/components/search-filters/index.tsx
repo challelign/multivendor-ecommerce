@@ -36,11 +36,11 @@ export const SearchFilters = () => {
 
   return (
     <div
-      className="px-4 lg:px-12 py-8 border-b flex flex-col gap-4 w-full"
+      className="px-4 lg:px-12 py-8 border-b flex flex-col gap-4 w-full transition-colors duration-300"
       style={{ backgroundColor: activeCategoryColor }}
     >
       <SearchInput
-        defaultValue={filters.search}
+        defaultValue={filters.search || ""}
         onChange={(value) => setFilters({ search: value })}
       />
       {/* Mobile if we want to show categories  remove this div */}

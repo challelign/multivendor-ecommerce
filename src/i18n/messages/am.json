@@ -47,7 +47,9 @@
     "password": "የይለፍ ቃል",
     "signupLink": "ይመዝገቡ",
     "username": "የተጠቃሚ ስም",
-    "signUpDesciption": "በ hulubedej ላይ ገንዘብ እያገኙ ከሚገኙ 1,500 በላይ ፈጣሪዎችና የምርት ሻጮች ጋር ይቀላቀሉ።",
+    "signUpDesciption": "የምርት ሻጭና እና ገዢዎች ጋር ይቀላቀሉ!",
+    "loginDesciptionSubtitle": "ኢሜል አና የይለፍ ቃል ያስገቡ!",
+    "signUpDesciptionSubtitle": "ሁሉንም መረጃዎች ያስገቡና የእቃ መሸጫ መደብር ይክፈቱ!",
     "signupButton": "መለያ ይፍጠሩ",
     "tenatShop": "የእርስዎ የምርት መደብር በዚህ አድራሻ ይገኛል ",
     "loginSuccess": "በትክክል ገብተዋል",
@@ -59,7 +61,21 @@
     "sidebarTitle3": "ከ1,500 በላይ ፈጣሪዎችን ይቀላቀሉ።",
     "sidebarSubtitle3": "በ hulubedej ላይ ገንዘብ ማግኘት ከዚህ በፊት ታይቶ በማይታወቅ ሁኔታ ቀላል ሆኗል። ዛሬውኑ ንግድዎን ይጀምሩ።",
     "members": "5ሺህ+ አባላት",
-    "growing": "በየቀኑ እያደገ ያለ"
+    "growing": "በየቀኑ እያደገ ያለ",
+    "tagline": "",
+    "forgotPassword": "የይለፍ ቃልዎን ረሱ?",
+    "signingIn": "እየገቡ ነው...",
+    "creatingAccount": "መለያ እየተፈጠረ ነው...",
+    "noAccount": "መለያ የለዎትም?",
+    "signUpFree": "በነፃ ይመዝገቡ",
+    "alreadyHaveAccount": "ቀደም ብለው ተመዝግበዋል?",
+    "goToSignIn": "ይግቡ",
+    "termsAgreement": "መለያ በመፍጠር፣ የሚከተሉትን ተቀብለዋል",
+    "termsOfService": "የአገልግሎት ውሎች",
+    "and": "እና",
+    "privacyPolicy": "የግልነት ፖሊሲ",
+    "sidebarPrivacy": "ግልነት",
+    "sidebarTerms": "ውሎች"
   },
 
   "SortBy": {

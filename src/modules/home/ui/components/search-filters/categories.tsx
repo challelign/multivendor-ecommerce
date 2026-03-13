@@ -36,7 +36,10 @@ export const Categories = ({ data }: Props) => {
   const isActiveCategoryHidden =
     activeCategoryIndex >= visibleCount && activeCategoryIndex !== -1;
 
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
+    setMounted(true);
     const calculateVisible = () => {
       if (!containerRef.current || !measureRef.current || !viewAllRef.current)
         return;

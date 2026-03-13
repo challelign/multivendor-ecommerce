@@ -19,7 +19,9 @@ const Layout = async ({ children, params }: Props) => {
   setRequestLocale(locale);
   // this hepls to prefetch the data on server side
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery(trpc.categories.getMany.queryOptions());
+  await queryClient.prefetchQuery(
+    trpc.categories.getMany.queryOptions({ locale }),
+  );
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -29,7 +31,7 @@ const Layout = async ({ children, params }: Props) => {
           <SearchFilters />
         </Suspense>
       </HydrationBoundary>
-      <div className="flex-1 bg-[#f4f4f0]">{children}</div>
+      <div className="flex-1 bg-(--bg-app)">{children}</div>
       <Footer />
     </div>
   );

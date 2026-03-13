@@ -5,31 +5,28 @@ import { useTranslations } from "next-intl";
 import {
   ChevronDownIcon,
   ChevronRightIcon,
-  DiffIcon,
   DollarSign,
-  DollarSignIcon,
-  IconNode,
   IndentIcon,
-  LocateIcon,
   LocationEditIcon,
-  MapIcon,
-  MapPin,
-  RemoveFormattingIcon,
   Settings2,
   Trash2,
-  University,
+  X,
 } from "lucide-react";
 import { ReactElement, useState } from "react";
 import { PriceFilters } from "./price-filters";
 import { useProductFilters } from "@/modules/products/hooks/use-product-filters";
 import { TagsFilter } from "./tags-filter";
 import { LocationsFilter } from "./locations-filter";
+import { motion, AnimatePresence } from "framer-motion";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 
-interface ProductFiltersProps {
+interface ProductFilterProps {
   title: string;
   className?: string;
   children: React.ReactNode;
-  IconProduct?: ReactElement<any, any>;
+  IconProduct?: ReactElement;
+  defaultOpen?: boolean;
 }
 
 const ProductFilter = ({
@@ -37,47 +34,67 @@ const ProductFilter = ({
   className,
   children,
   IconProduct,
-}: ProductFiltersProps) => {
-  const [isOpen, setIsOpen] = useState(true);
-  const Icon = isOpen ? ChevronDownIcon : ChevronRightIcon;
-  return (
-    <div className={cn("p-4 border-b flex flex-col gap-2", className)}>
-      <div
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex items-center justify-between cursor-pointer"
-      >
-        <p className="font-medium flex gap-x-2">
-          {title} {IconProduct}
-        </p>
+  defaultOpen = true,
+}: ProductFilterProps) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
 
-        <Icon className="size-5" />
-      </div>
-      {isOpen && children}
+  return (
+    <div
+      className={cn("border-b border-neutral-100 last:border-b-0", className)}
+    >
+      <button
+        onClick={() => setIsOpen((current) => !current)}
+        className="w-full flex items-center justify-between p-4 hover:bg-neutral-50/50 transition-colors group"
+      >
+        <div className="flex items-center gap-3">
+          {IconProduct && (
+            <div className="text-neutral-400 group-hover:text-primary transition-colors">
+              {IconProduct}
+            </div>
+          )}
+          <span className="font-semibold text-sm text-neutral-700">
+            {title}
+          </span>
+        </div>
+        <motion.div
+          animate={{ rotate: isOpen ? 180 : 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <ChevronDownIcon className="size-4 text-neutral-400" />
+        </motion.div>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.04, 0.62, 0.23, 0.98] }}
+            className="overflow-hidden"
+          >
+            <div className="p-4 pt-0">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
+
 export const ProductFilters = () => {
   const t = useTranslations("Common");
   const [filters, setFilters] = useProductFilters();
+
   const onChange = (key: keyof typeof filters, value: unknown) => {
     setFilters({ ...filters, [key]: value });
   };
 
-  console.log("filters", filters);
-  const hasAnyFilters = Object.entries(filters).some(([key, value]) => {
-    if (key === "sort") {
-      return false;
-    }
-    if (Array.isArray(value)) {
-      console.log("value", value);
-      return value.length > 0;
-    }
-
-    if (typeof value === "string") {
-      return value !== "";
-    }
+  const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
+    if (key === "sort") return false;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "string") return value !== "";
     return value !== null;
-  });
+  }).length;
 
   const onClear = () => {
     setFilters({
@@ -90,55 +107,80 @@ export const ProductFilters = () => {
   };
 
   return (
-    <div className="border rounded-md bg-white">
-      <div className="p-4 border-b flex items-center justify-between">
-        <p className="font-semibold flex gap-x-2 ">
-          <Settings2 className="size-5" />
-          {t("filter")}
-        </p>
-        {hasAnyFilters && (
-          <button
-            className="underline cursor-pointer font-semibold flex gap-x-2"
-            onClick={() => onClear()}
-          >
-            <p className="font-semibold flex gap-x-2 ">
-              <Trash2 className="size-5" /> {t("clear")}
-            </p>
-          </button>
-        )}
-      </div>
-      <ProductFilter
-        title={t("price")}
-        IconProduct={<DollarSign className="size-5 text-blue-600 " />}
-      >
-        <PriceFilters
-          minPrice={filters.minPrice}
-          maxPrice={filters.maxPrice}
-          onMinPriceChange={(value) => onChange("minPrice", value)}
-          onMaxPriceChange={(value) => onChange("maxPrice", value)}
-        />
-      </ProductFilter>
+    <div className="sticky top-20 lg:top-24 w-full bg-white rounded-3xl border border-neutral-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100vh-100px)] lg:max-h-[calc(100vh-140px)] transition-all">
+      {/* Header */}
+      <div className="p-5 border-b border-neutral-100 flex items-center justify-between bg-white shrink-0">
+        <div className="flex items-center gap-2">
+          <Settings2 className="size-5 text-neutral-900" />
+          <h3 className="font-bold text-base text-neutral-900">
+            {t("filter")}
+          </h3>
+          {activeFiltersCount > 0 && (
+            <span className="flex items-center justify-center size-5 rounded-full bg-primary text-white text-[10px] font-bold">
+              {activeFiltersCount}
+            </span>
+          )}
+        </div>
 
-      <ProductFilter
-        title={t("locations")}
-        IconProduct={<LocationEditIcon className="size-5 text-blue-600 " />}
-        className="border-t-0 "
-      >
-        <LocationsFilter
-          value={filters.locations}
-          onChange={(value) => onChange("locations", value)}
-        />
-      </ProductFilter>
-      <ProductFilter
-        title={t("tags")}
-        IconProduct={<IndentIcon className="size-5 text-blue-600 " />}
-        className="border-b-0"
-      >
-        <TagsFilter
-          value={filters.tags}
-          onChange={(value) => onChange("tags", value)}
-        />
-      </ProductFilter>
+        <AnimatePresence>
+          {activeFiltersCount > 0 && (
+            <motion.button
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              onClick={onClear}
+              className="text-xs font-semibold text-neutral-400 hover:text-red-500 transition-colors flex items-center gap-1 group"
+            >
+              <Trash2 className="size-3.5" />
+              {t("clear")}
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Independently Scrollable Area */}
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <div className="flex flex-col pb-6">
+          <ProductFilter
+            title={t("price")}
+            IconProduct={<DollarSign className="size-4" />}
+          >
+            <PriceFilters
+              minPrice={filters.minPrice}
+              maxPrice={filters.maxPrice}
+              onMinPriceChange={(value) => onChange("minPrice", value)}
+              onMaxPriceChange={(value) => onChange("maxPrice", value)}
+            />
+          </ProductFilter>
+
+          <ProductFilter
+            title={t("locations")}
+            IconProduct={<LocationEditIcon className="size-4" />}
+          >
+            <LocationsFilter
+              value={filters.locations}
+              onChange={(value) => onChange("locations", value)}
+            />
+          </ProductFilter>
+
+          <ProductFilter
+            title={t("tags")}
+            IconProduct={<IndentIcon className="size-4" />}
+          >
+            <TagsFilter
+              value={filters.tags}
+              onChange={(value) => onChange("tags", value)}
+            />
+          </ProductFilter>
+        </div>
+      </div>
+
+      {/* Footer / Summary if needed */}
+      <div className="p-4 bg-neutral-50/50 border-t border-neutral-100 shrink-0 mt-auto">
+        <p className="text-[10px] text-center font-medium text-neutral-400 uppercase tracking-widest leading-loose">
+          {activeFiltersCount} Filters applied
+        </p>
+      </div>
     </div>
   );
 };

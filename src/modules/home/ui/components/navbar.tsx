@@ -51,10 +51,15 @@ export const Navbar = () => {
   ];
 
   return (
-    <nav className="flex h-20 border-b justify-between font-medium bg-white ">
-      <div className="flex">
-        <Link href="/" className="pl-6 flex items-center">
-          <span className={cn("text-5xl font-semibold", poppins.className)}>
+    <nav className="sticky top-0 z-50 flex h-16 lg:h-20 border-b border-neutral-200 justify-between items-center font-medium bg-white/85 backdrop-blur-md transition-all">
+      <div className="flex items-center">
+        <Link href="/" className="pl-4 lg:pl-8 flex items-center">
+          <span
+            className={cn(
+              "text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900",
+              poppins.className,
+            )}
+          >
             hulubedej
           </span>
         </Link>
@@ -65,8 +70,9 @@ export const Navbar = () => {
         open={isSidebarOpen}
         onOpenChange={setIsSidebarOpen}
       />
-      <div className="flex">
-        <div className="items-center gap-4 hidden lg:flex ">
+
+      <div className="flex h-full items-center">
+        <div className="items-center gap-2 hidden lg:flex mr-4">
           {navbarItems.map((item) => (
             <NavbarItem
               key={item.href}
@@ -78,42 +84,38 @@ export const Navbar = () => {
           ))}
         </div>
 
-        <div className="flex  pl-5">
+        <div className="flex items-center px-4 lg:px-6 border-l border-neutral-200 h-8 lg:h-10">
           <LocaleSwitcher />
         </div>
 
         {session.data?.user ? (
           <Button
             asChild
-            variant="outline"
-            className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-black hover:bg-pink-400 transition-colors text-lg text-white hover:text-white  "
+            className="h-full px-8 lg:px-10 rounded-none bg-black hover:bg-neutral-800 transition-colors text-base lg:text-lg text-white font-semibold"
           >
             <Link href="/admin">{t("dashboard")}</Link>
           </Button>
         ) : (
-          <>
-            <div className="hidden lg:flex">
-              <Button
-                asChild
-                variant="secondary"
-                className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-white hover:bg-pink-400 transition-colors text-lg  "
-              >
-                <Link prefetch href="/sign-in">
-                  {t("login")}
-                </Link>
-              </Button>
+          <div className="hidden lg:flex h-full items-center">
+            <Button
+              asChild
+              variant="ghost"
+              className="h-full px-8 rounded-none hover:bg-neutral-100 transition-colors text-base font-medium text-neutral-600 hover:text-black"
+            >
+              <Link prefetch href="/sign-in">
+                {t("login")}
+              </Link>
+            </Button>
 
-              <Button
-                asChild
-                variant="outline"
-                className="border-l border-t-0 border-b-0 border-r-0 px-12 h-full rounded-none bg-black hover:bg-pink-400 transition-colors text-lg text-white hover:text-white  "
-              >
-                <Link prefetch href="/sign-up">
-                  {t("startSelling")}
-                </Link>
-              </Button>
-            </div>
-          </>
+            <Button
+              asChild
+              className="h-full px-8 lg:px-12 rounded-none bg-black hover:bg-neutral-800 transition-colors text-base font-medium text-white shadow-none"
+            >
+              <Link prefetch href="/sign-up">
+                {t("startSelling")}
+              </Link>
+            </Button>
+          </div>
         )}
       </div>
     </nav>

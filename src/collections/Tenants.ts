@@ -70,5 +70,12 @@ export const Tenants: CollectionConfig = {
           "You cannot create product until you submit your Stripe details",
       },
     },
+    {
+      name: "themeColor",
+      type: "text",
+      admin: {
+        description: "Primary brand color (Hex Code) for this store's theme.",
+      },
+    },
   ],
 };

@@ -25,6 +25,7 @@ import { toast } from "sonner";
 import z from "zod";
 import { Poppins } from "next/font/google";
 import { useTranslations } from "next-intl";
+import { ArrowRight, AtSign, Lock, Mail } from "lucide-react";
 
 import { AuthSidebar } from "../components/auth-sidebar";
 
@@ -68,129 +69,171 @@ export const SignUpView = () => {
 
   const username = form.watch("username");
   const usernameErrors = form.formState.errors.username;
-
   const showPreview = username && !usernameErrors;
 
   return (
-    // <div className="grid grid-cols-1 lg:grid-cols-5 h-screen">
-    <div className="flex flex-col lg:flex-row min-h-screen">
-      <div className="bg-[#FAF9F6] w-full lg:flex-1 overflow-y-auto flex flex-col justify-center">
-        <div className="w-full max-w-xl mx-auto p-8 lg:p-20">
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="flex flex-col gap-10"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <Link href="/">
-                  <span
-                    className={cn(
-                      "text-2xl font-bold tracking-tight",
-                      poppins.className,
-                    )}
-                  >
-                    hulubedej
-                  </span>
-                </Link>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="text-base border-none hover:bg-transparent hover:underline px-0"
+    <div className="min-h-screen flex flex-col lg:flex-row ">
+      {/* Left: Form Panel */}
+      {/* <div className="flex-1 lg:w-[42%] lg:max-w-[560px] bg-white flex flex-col justify-center px-8 sm:px-12 lg:px-16 py-12 lg:py-0"> */}
+      <div className="flex-1 lg:w-[60%] lg:max-w-[800px] bg-white flex flex-col justify-center px-8 sm:px-12 lg:px-16 py-12 lg:py-0">
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex flex-col gap-7 max-w-sm w-full mx-auto"
+          >
+            {/* Brand + Nav */}
+            <div className="flex items-center justify-between">
+              <Link href="/">
+                <span
+                  className={cn(
+                    "text-2xl font-bold tracking-tight text-neutral-900",
+                    poppins.className,
+                  )}
                 >
-                  <Link prefetch href="/sign-in">
-                    {t("loginLink")}
-                  </Link>
-                </Button>
-              </div>
+                  hulubedej
+                </span>
+              </Link>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="text-sm font-medium text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-full px-4"
+              >
+                <Link prefetch href="/sign-in">
+                  {t("loginLink")} →
+                </Link>
+              </Button>
+            </div>
 
-              <div className="space-y-2">
-                <h1 className="text-5xl font-bold tracking-tight text-neutral-900">
-                  {t("signUpDesciption")}
-                </h1>
-                <p className="text-neutral-500 text-lg">
-                  Join our community today.
-                </p>
-              </div>
+            {/* Heading */}
+            <div className="space-y-2 ">
+              <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-neutral-900">
+                {t("signUpDesciption")}
+              </h1>
+              <p className="text-neutral-500 text-sm">
+                {t("signUpDesciptionSubtitle")}
+              </p>
+            </div>
 
-              <div className="space-y-6">
-                <FormField
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
-                        {t("username")}
-                      </FormLabel>
-                      <FormControl>
+            {/* Fields */}
+            <div className="space-y-4">
+              <FormField
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-semibold text-neutral-800">
+                      {t("username")}
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-neutral-400 pointer-events-none" />
                         <Input
                           {...field}
-                          className="h-14 text-lg bg-white border-neutral-200 focus:ring-black rounded-2xl"
+                          placeholder="your-store-name"
+                          className="pl-10 h-12 bg-neutral-50 border-2 border-neutral-200 focus-visible:border-black focus-visible:ring-0 rounded-xl text-sm font-medium text-neutral-900 placeholder:text-neutral-400 transition-colors"
                         />
-                      </FormControl>
-                      <FormDescription
-                        className={cn(
-                          "hidden",
-                          showPreview && "block text-blue-600 font-medium",
-                        )}
-                      >
-                        {t("tenatShop")} &nbsp;
-                        <strong>{username}</strong>.shop.com
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
-                        {t("email")}
-                      </FormLabel>
-                      <FormControl>
+                      </div>
+                    </FormControl>
+                    <FormDescription
+                      className={cn(
+                        "hidden text-xs",
+                        showPreview &&
+                          "flex items-center gap-1 text-emerald-600 font-medium",
+                      )}
+                    >
+                      <span>✓ {t("tenatShop")}</span>
+                      <strong className="text-black">{username}</strong>
+                      <span>.shop.com</span>
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-semibold text-neutral-800">
+                      {t("email")}
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-neutral-400 pointer-events-none" />
                         <Input
                           {...field}
                           type="email"
-                          className="h-14 text-lg bg-white border-neutral-200 focus:ring-black rounded-2xl"
+                          placeholder="you@example.com"
+                          className="pl-10 h-12 bg-neutral-50 border-2 border-neutral-200 focus-visible:border-black focus-visible:ring-0 rounded-xl text-sm font-medium text-neutral-900 placeholder:text-neutral-400 transition-colors"
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
-                        {t("password")}
-                      </FormLabel>
-                      <FormControl>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-semibold text-neutral-800">
+                      {t("password")}
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-neutral-400 pointer-events-none" />
                         <Input
                           {...field}
                           type="password"
-                          className="h-14 text-lg bg-white border-neutral-200 focus:ring-black rounded-2xl"
+                          placeholder="••••••••"
+                          className="pl-10 h-12 bg-neutral-50 border-2 border-neutral-200 focus-visible:border-black focus-visible:ring-0 rounded-xl text-sm font-medium text-neutral-900 placeholder:text-neutral-400 transition-colors"
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-              <Button
-                disabled={isPending}
-                type="submit"
-                size="lg"
-                className="h-16 text-lg font-bold bg-black text-white hover:bg-pink-400 hover:text-black rounded-2xl shadow-xl transition-all active:scale-95"
+            {/* Terms */}
+            <p className="text-xs text-neutral-400 leading-relaxed -mt-1">
+              {t("termsAgreement")}{" "}
+              <span className="font-semibold text-neutral-600 hover:text-black cursor-pointer">
+                {t("termsOfService")}
+              </span>{" "}
+              {t("and")}{" "}
+              <span className="font-semibold text-neutral-600 hover:text-black cursor-pointer">
+                {t("privacyPolicy")}
+              </span>
+              .
+            </p>
+
+            {/* Submit */}
+            <Button
+              disabled={isPending}
+              type="submit"
+              size="lg"
+              className="h-13 text-base font-semibold bg-black text-white hover:bg-neutral-800 rounded-xl transition-all active:scale-[0.98] flex items-center gap-2"
+            >
+              {isPending ? t("creatingAccount") : t("signupButton")}
+              {!isPending && <ArrowRight className="size-4" />}
+            </Button>
+
+            <p className="text-center text-xs text-neutral-400">
+              {t("alreadyHaveAccount")}{" "}
+              <Link
+                href="/sign-in"
+                className="font-semibold text-black hover:underline underline-offset-2"
               >
-                {t("signupButton")}
-              </Button>
-            </form>
-          </Form>
-        </div>
+                {t("goToSignIn")}
+              </Link>
+            </p>
+          </form>
+        </Form>
       </div>
-      <div className="hidden lg:block lg:w-[40%]">
+
+      {/* Right: Sidebar (full height, fills remaining space) */}
+      <div className="hidden lg:flex flex-1 flex-col">
         <AuthSidebar />
       </div>
     </div>

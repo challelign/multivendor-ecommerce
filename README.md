@@ -14,6 +14,9 @@ and
 messages/am.json
 as you add new features. The useTranslations hook is available in all client components, and getTranslations can be used in server components.
 
+// "signUpDesciption": "በ hulubedej ላይ ገንዘብ እያገኙ ከሚገኙ 1,500 በላይ ፈጣሪዎችና የምርት ሻጮች ጋር ይቀላቀሉ።",
+"signUpDesciption": "Join over 1,500 creators and product sellers earning money on hulubedej.",
+
 ```bash
 npm run dev
 # or

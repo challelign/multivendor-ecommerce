@@ -41,12 +41,5 @@ export const Users: CollectionConfig = {
       hasMany: true,
       options: ["super-admin", "user"],
     },
-    {
-      ...defaultTenantArrayField,
-      admin: {
-        ...(defaultTenantArrayField?.admin || {}),
-        position: "sidebar",
-      },
-    },
   ],
 };

@@ -4,6 +4,7 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { Navbar, NavbarSkeleton } from "@/modules/tenants/ui/components/navbar";
 import { Footer } from "@/modules/tenants/ui/components/footer";
 import { Suspense } from "react";
+import { TenantThemeProvider } from "@/modules/tenants/ui/components/tenant-theme-provider";
 
 import { setRequestLocale } from "next-intl/server";
 
@@ -23,21 +24,21 @@ const RootLayout = async ({ children, params }: LayoutProps) => {
   const queryClient = getQueryClient();
   await queryClient.prefetchQuery(trpc.tenants.getOne.queryOptions({ slug }));
   return (
-    <div className="min-h-screen bg-[#F4F4F0] flex flex-col">
+    <div className="min-h-screen bg-(--bg-app) flex flex-col">
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <Suspense fallback={<NavbarSkeleton />}>
-          <Navbar slug={slug} />
-        </Suspense>
+        <TenantThemeProvider slug={slug}>
+          <Suspense fallback={<NavbarSkeleton />}>
+            <Navbar slug={slug} />
+          </Suspense>
+
+          <div className="flex-1">
+            <div className="max-w-[1440px] mx-auto px-4 lg:px-12 py-6">
+              {children}
+            </div>
+          </div>
+          <Footer />
+        </TenantThemeProvider>
       </HydrationBoundary>
-
-      <div className="flex-1">
-        {/* <div className="max-w-(--breakpoint-xl) mx-auto flex">{children}</div> */}
-
-        <div className="max-w-[--breakpoint-xl] mx-auto px-4 lg:px-12">
-          {children}
-        </div>
-      </div>
-      <Footer />
     </div>
   );
 };
