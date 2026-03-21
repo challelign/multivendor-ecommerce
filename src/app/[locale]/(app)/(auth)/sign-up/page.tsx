@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 const SignUp = async () => {
   const caller = await createCaller();
   const session = await caller.auth.session();
+  console.log("[USER]", session.user);
   if (session?.user) {
     return redirect("/");
   }

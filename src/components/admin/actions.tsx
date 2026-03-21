@@ -1,25 +1,25 @@
-'use client'
+"use client";
 
-import React from 'react'
+import React from "react";
 
 type AdminActionsProps = {
-  onLogout?: () => void
-}
+  onLogout?: () => void;
+};
 
-export const AdminActions: React.FC<AdminActionsProps> = ({ onLogout }) => {
+const AdminActions: React.FC<AdminActionsProps> = ({ onLogout }) => {
   const handleLogout = () => {
     if (onLogout) {
-      onLogout()
-      return
+      onLogout();
+      return;
     }
 
     // Fallback: simple redirect – adjust path to match your app
-    window.location.href = '/logout'
-  }
+    window.location.href = "/logout";
+  };
 
   const handleAlert = () => {
-    alert('Hello')
-  }
+    alert("Hello");
+  };
 
   return (
     <div className="admin-actions">
@@ -30,7 +30,7 @@ export const AdminActions: React.FC<AdminActionsProps> = ({ onLogout }) => {
         Log out
       </button>
     </div>
-  )
-}
+  );
+};
 
-export default AdminActions
+export default AdminActions;

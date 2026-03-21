@@ -41,12 +41,29 @@ export const SignInView = () => {
   const router = useRouter();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+
+  /**login function return in this format
+   *  success: false,
+      redirect: true,
+      message:"Email not verified. A new verification link has been sent to your email.",
+      user: null,
+      token: null,
+   */
   const { mutate: login, isPending } = useMutation(
     trpc.auth.login.mutationOptions({
       onError: (error: TRPCClientErrorLike<AppRouter>) => {
         toast.error(error.message);
       },
-      onSuccess: async () => {
+      onSuccess: async (data) => {
+        if (data.success === false) {
+          toast.error(data.message || "Email not verified");
+          if ((data as any).redirect !== false) {
+            router.push(
+              `/verify-email/pending?email=${form.getValues("email")}`,
+            );
+          }
+          return;
+        }
         await queryClient.invalidateQueries(trpc.auth.session.queryFilter());
         toast.success(t("loginSuccess"));
         router.push("/");
@@ -142,9 +159,12 @@ export const SignInView = () => {
                       <FormLabel className="text-sm font-semibold text-neutral-800">
                         {t("password")}
                       </FormLabel>
-                      <span className="text-xs text-neutral-400 hover:text-black cursor-pointer transition-colors">
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs text-neutral-400 hover:text-black transition-colors font-medium underline-offset-2 hover:underline"
+                      >
                         {t("forgotPassword")}
-                      </span>
+                      </Link>
                     </div>
                     <FormControl>
                       <div className="relative">

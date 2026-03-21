@@ -1,6 +1,6 @@
 "use client";
 import { CategoryDropdown } from "./category-dropdown";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ListFilterIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,20 @@ export const Categories = ({ data }: Props) => {
   const t = useTranslations("Common");
   const params = useParams();
 
+  const mergedData = useMemo(() => {
+    const existingAll = data.find((c) => c.slug === "all");
+    const others = data.filter((c) => c.slug !== "all");
+    const allCategory =
+      existingAll ||
+      ({
+        id: "all",
+        name: t("all") || "All",
+        slug: "all",
+        subcategories: [],
+      } as any);
+    return [allCategory, ...others];
+  }, [data, t]);
+
   //containerRef: Reference to the visible category bar. Used to measure how much horizontal space is available.
   const containerRef = useRef<HTMLDivElement>(null);
   //measureRef->  A "ghost" container (hidden off-screen) used to render and measure the width of all categories before deciding which ones to show.
@@ -24,13 +38,13 @@ export const Categories = ({ data }: Props) => {
   const viewAllRef = useRef<HTMLDivElement>(null);
 
   // visibleCount: The number of category items that actually fit on the screen.
-  const [visibleCount, setVisibleCount] = useState(data.length);
+  const [visibleCount, setVisibleCount] = useState(mergedData.length);
   const [isAnyHovered, setIsAnyHovered] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const categoryParam = params.category as string | undefined;
   const activeCategory = categoryParam || "all";
-  const activeCategoryIndex = data.findIndex(
+  const activeCategoryIndex = mergedData.findIndex(
     (cat) => cat.slug === activeCategory,
   );
   const isActiveCategoryHidden =
@@ -70,7 +84,7 @@ export const Categories = ({ data }: Props) => {
     }
 
     return () => resizeObserver.disconnect();
-  }, [data.length, data]);
+  }, [mergedData.length, mergedData]);
 
   return (
     <div className="relative w-full">
@@ -88,7 +102,7 @@ export const Categories = ({ data }: Props) => {
         style={{ position: "fixed", top: -9999, left: -9999 }}
       >
         {/* TODO: Hardcode "All" button */}
-        {data.map((category) => (
+        {mergedData.map((category) => (
           <div key={category.id}>
             <CategoryDropdown
               category={category}
@@ -105,7 +119,7 @@ export const Categories = ({ data }: Props) => {
         onMouseEnter={() => setIsAnyHovered(true)}
         onMouseLeave={() => setIsAnyHovered(false)}
       >
-        {data.slice(0, visibleCount).map((category) => (
+        {mergedData.slice(0, visibleCount).map((category) => (
           <div key={category.id}>
             <CategoryDropdown
               category={category}

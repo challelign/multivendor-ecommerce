@@ -26,7 +26,7 @@ export const locationsRouter = createTRPCRouter({
         locale: ctx.locale as any,
       });
 
-      console.log("data", data);
+      // console.log("data", data);
       return data;
     }),
 });

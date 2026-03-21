@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Sheet,
   SheetContent,
@@ -7,7 +7,8 @@ import {
 } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CategoriesGetManyOutput } from "@/modules/categories/types";
@@ -22,12 +23,28 @@ interface Props {
 export const CategoriesSidebar = ({ open, onOpenChange }: Props) => {
   const t = useTranslations("Common");
   const router = useRouter();
+  const params = useParams();
 
   const trpc = useTRPC();
   const locale = useLocale();
   const { data } = useSuspenseQuery(
     trpc.categories.getMany.queryOptions({ locale }),
   );
+
+  const mergedData = useMemo(() => {
+    if (!data) return [];
+    const existingAll = data.find((c) => c.slug === "all");
+    const others = data.filter((c) => c.slug !== "all");
+    const allCategory =
+      existingAll ||
+      ({
+        id: "all",
+        name: t("all") || "All",
+        slug: "all",
+        subcategories: [],
+      } as any);
+    return [allCategory, ...others];
+  }, [data, t]);
 
   const [parentCategories, setParentCategories] =
     useState<CategoriesGetManyOutput | null>(null);
@@ -36,7 +53,7 @@ export const CategoriesSidebar = ({ open, onOpenChange }: Props) => {
   >(null);
 
   // If we have parent categories show those , otherwise show root categories
-  const currentCategories = parentCategories ?? data ?? [];
+  const currentCategories = parentCategories ?? mergedData;
   const handleOpenChange = (open: boolean) => {
     setParentCategories(null);
     setSelectedCategory(null);
@@ -93,18 +110,28 @@ export const CategoriesSidebar = ({ open, onOpenChange }: Props) => {
               {t("back")}
             </button>
           )}
-          {currentCategories?.map((category) => (
-            <button
-              key={category.slug}
-              onClick={() => handleCategoryClick(category)}
-              className="cursor-pointer w-full text-left p-4 hover:bg-black hover:text-white flex items-center justify-between text-base font-medium"
-            >
-              {category.name}{" "}
-              {category.subcategories && category.subcategories.length > 0 && (
-                <ChevronRightIcon className="size-4" />
-              )}
-            </button>
-          ))}
+          {currentCategories?.map((category) => {
+            const isActive = parentCategories
+              ? params.subcategory === category.slug
+              : (params.category || "all") === category.slug;
+
+            return (
+              <button
+                key={category.slug}
+                onClick={() => handleCategoryClick(category)}
+                className={cn(
+                  "cursor-pointer w-full text-left p-4 hover:bg-black hover:text-white flex items-center justify-between text-base font-medium",
+                  isActive && "bg-black text-white",
+                )}
+              >
+                {category.name}{" "}
+                {category.subcategories &&
+                  category.subcategories.length > 0 && (
+                    <ChevronRightIcon className="size-4" />
+                  )}
+              </button>
+            );
+          })}
         </ScrollArea>
       </SheetContent>
     </Sheet>

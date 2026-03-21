@@ -159,7 +159,7 @@ export const ProductViewSkeleton = () => {
       <div className="border rounded-sm bg-white overflow-hidden">
         <div className="relative aspect-[3.9] border-b">
           <Image
-            src="/placeholder.avif"
+            src="/placeholder.png"
             alt="Placeholder"
             fill
             className="object-cover"

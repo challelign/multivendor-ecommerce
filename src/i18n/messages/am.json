@@ -75,7 +75,28 @@
     "and": "እና",
     "privacyPolicy": "የግልነት ፖሊሲ",
     "sidebarPrivacy": "ግልነት",
-    "sidebarTerms": "ውሎች"
+    "sidebarTerms": "ውሎች",
+    "signupSuccessVerify": "እባክዎን መለያዎን ለማረጋገጥ ኢሜይልዎን ያረጋግጡ።",
+    "verifyEmailTitle": "ኢሜይልዎን ያረጋግጡ",
+    "verifyEmailSubtitle": "የማረጋገጫ ሊንክ ወደ ኢሜይልዎ ልከናል። እባክዎን መለያዎን ለማረጋገጥ ሊንኩን ይጫኑ።",
+    "verifyEmailDescription": "የማረጋገጫ ሊንክ ወደ ኢሜይልዎ ልከናል። እባክዎን መለያዎን ለማረጋገጥ ሊንኩን ይጫኑ።",
+    "resendSuccess": "የማረጋገጫ ሊንክ እንደገና ተልኳል።",
+    "backToLogin": "ወደ መግቢያ ይመለሱ",
+    "didntReceiveEmail": "ኢሜይል አልደረሰዎትም?",
+    "resendEmail": "እንደገና ላክ",
+    "forgotPasswordTitle": "ይለፍ ቃል ረስተዋል?",
+    "forgotPasswordSubtitle": "የይለፍ ቃል ማስተካከያ ሊንክ ለማግኘት ኢሜይልዎን ያስገቡ።",
+    "sendResetLink": "ሊንኩን ላክ",
+    "resetPasswordTitle": "አዲስ ይለፍ ቃል ያስገቡ",
+    "resetPasswordSubtitle": "አሁን ጠንከር ያለ ይለፍ ቃል ይምረጡ።",
+    "newPassword": "አዲስ ይለፍ ቃል",
+    "confirmPassword": "ይለፍ ቃል ያረጋግጡ",
+    "updatePassword": "ይለፍ ቃል ቀይር",
+    "sending": "በመላክ ላይ...",
+    "updating": "በማስተካከል ላይ...",
+    "forgotPasswordLink": "ይለፍ ቃል ረስተዋል?",
+    "forgotPasswordSuccess": "የማስተካከያ ሊንክ ወደ ኢሜይልዎ ተልኳል።",
+    "resetPasswordSuccess": "ይለፍ ቃልዎ በትክክል ተቀይሯል።"
   },
 
   "SortBy": {
@@ -91,5 +112,16 @@
     "usernameMax": "የተጠቃሚ ስም ከ 63 ቁምፊዎች ያነሰ መሆን አለበት",
     "usernameRegex": "የተጠቃሚ ስም ትናንሽ ፊደላትን፣ ቁጥሮችን እና ሃይፈን (-) ብቻ ሊይዝ ይችላል። በፊደል ወይም በቁጥር መጀመር እና መጨረስ አለበት",
     "usernameHyphens": "የተጠቃሚ ስም ተከታታይ ሃይፈን (-) ሊይዝ አይችልም"
+  },
+  "PaymentPage": {
+    "title": "ምዝገባዎን ያጠናቅቁ",
+    "description": "እባክዎን የምርት ዝርዝሮችዎን ይገምግሙ እና ዝርዝርዎን ለማተም የክፍያ ዘዴ ይምረጡ።",
+    "product": "ምርት",
+    "plan": "የተመረጠ እቅድ",
+    "amount": "ጠቅላላ መጠን",
+    "method": "የክፍያ ዘዴ ይምረጡ",
+    "payNow": "አሁን ይክፈሉ",
+    "securePayment": "አስተማማኝ የክፍያ ሂደት",
+    "orderSummary": "የትዕዛዝ ማጠቃለያ"
   }
 }

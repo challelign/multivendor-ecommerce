@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     depth: 2,
   });
 
-  console.log(categories);
+  // console.log("[categories]",categories);
   return Response.json({
     categories,
   });

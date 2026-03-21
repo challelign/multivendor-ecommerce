@@ -25,7 +25,10 @@ export const SearchFilters = () => {
     (category) => category.slug === activeCategory,
   );
 
-  const activeCategoryColor = activeCategoryData?.color || DEFAULT_BG_COLOR;
+  // this dynamic color from the database category
+  // const activeCategoryColor = activeCategoryData?.color || DEFAULT_BG_COLOR;
+
+  const activeCategoryColor = DEFAULT_BG_COLOR;
   const activeCategoryName = activeCategoryData?.name || null;
 
   const activeSubcategory = params.subcategory as string | undefined;

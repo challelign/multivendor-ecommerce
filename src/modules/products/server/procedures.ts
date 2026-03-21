@@ -119,10 +119,10 @@ export const productsRouter = createTRPCRouter({
           },
         });
 
-        console.log(
-          "[categoriesData]",
-          JSON.stringify(categoriesData, null, 2),
-        );
+        // console.log(
+        //   "[categoriesData]",
+        //   JSON.stringify(categoriesData, null, 2),
+        // );
 
         if (categoriesData.docs.length > 0) {
           const categoryDoc = categoriesData.docs[0]!;
@@ -220,7 +220,7 @@ export const productsRouter = createTRPCRouter({
           },
         });
 
-        console.log("[SEARC_QUERY]", input.search);
+        // console.log("[SEARC_QUERY]", input.search);
 
         const tagIds = tagsData.docs.map((tag) => tag.id);
 
@@ -243,6 +243,35 @@ export const productsRouter = createTRPCRouter({
         };
       }
 
+      // ---start Visibility & Expiry Filtering ---
+      const now = new Date().toISOString();
+
+      // 1. Expiry check: Must have an expiryDate and it must be in the future
+      // where.expiryDate = {
+      //   greater_than_equal: now,
+      // };
+
+      // 2. Payment/Free Plan check:
+      // Plan must be Free (price == 0) OR Payment must be Success
+      // where.and = [
+      //   ...(where.and || []),
+      //   {
+      //     or: [
+      //       {
+      //         "pricingPlan.price": {
+      //           equals: 0,
+      //         },
+      //       },
+      //       {
+      //         "payment.status": {
+      //           equals: "success",
+      //         },
+      //       },
+      //     ],
+      //   },
+      // ];
+      //end ------------------------------------
+
       const data = await ctx.db.find({
         collection: "products",
         // depth: 1, // Populate "category"& "image","tenants"
@@ -254,7 +283,7 @@ export const productsRouter = createTRPCRouter({
         locale: ctx.locale as any,
       });
 
-      console.log("[data]", JSON.stringify(data.docs, null, 2));
+      // console.log("[data]", JSON.stringify(data.docs, null, 2));
       return {
         ...data,
         docs: data.docs.map((doc) => ({

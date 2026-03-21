@@ -75,6 +75,8 @@ export interface Config {
     tags: Tag;
     tenants: Tenant;
     locations: Location;
+    'pricing-plans': PricingPlan;
+    payments: Payment;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -97,6 +99,8 @@ export interface Config {
     tags: TagsSelect<false> | TagsSelect<true>;
     tenants: TenantsSelect<false> | TenantsSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
+    'pricing-plans': PricingPlansSelect<false> | PricingPlansSelect<true>;
+    payments: PaymentsSelect<false> | PaymentsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -156,6 +160,8 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  _verified?: boolean | null;
+  _verificationToken?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -304,7 +310,10 @@ export interface Product {
     | number
     | boolean
     | null;
-  image?: (string | null) | Media;
+  /**
+   * Upload 2-5 images (max 3MB each)
+   */
+  image?: (string | Media)[] | null;
   refundPolicy?: ('30-day' | '14-day' | '7-day' | '3-day' | '1-day' | 'no-refunds') | null;
   location: string | Location;
   /**
@@ -312,6 +321,18 @@ export interface Product {
    */
   city?: (string | null) | Location;
   tags: (string | Tag)[];
+  /**
+   * Select a pricing plan for this product listing
+   */
+  pricingPlan: string | PricingPlan;
+  /**
+   * The payment associated with this product listing
+   */
+  payment?: (string | null) | Payment;
+  /**
+   * The date when this listing expires, this date will automaticaly set based on the pricing plan and payment status
+   */
+  expiryDate?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -346,6 +367,50 @@ export interface Tag {
   id: string;
   name: string;
   products?: (string | Product)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing-plans".
+ */
+export interface PricingPlan {
+  id: string;
+  name: string;
+  /**
+   * Pricing Plan naming look like this free for 1,5,10,15 and more
+   */
+  durationDays: string;
+  /**
+   * Price in ETB
+   */
+  price: number;
+  currency?: string | null;
+  features?:
+    | {
+        feature?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments".
+ */
+export interface Payment {
+  id: string;
+  product: string | Product;
+  user: string | User;
+  pricingPlan?: (string | null) | PricingPlan;
+  amount: number;
+  currency?: string | null;
+  paymentMethod?: ('telebirr' | 'mpesa' | 'chapa') | null;
+  transactionId: string;
+  status?: ('pending' | 'success' | 'failed') | null;
+  paidAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -404,6 +469,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'locations';
         value: string | Location;
+      } | null)
+    | ({
+        relationTo: 'pricing-plans';
+        value: string | PricingPlan;
+      } | null)
+    | ({
+        relationTo: 'payments';
+        value: string | Payment;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -467,6 +540,8 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  _verified?: T;
+  _verificationToken?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -550,6 +625,9 @@ export interface ProductsSelect<T extends boolean = true> {
   location?: T;
   city?: T;
   tags?: T;
+  pricingPlan?: T;
+  payment?: T;
+  expiryDate?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -586,6 +664,42 @@ export interface LocationsSelect<T extends boolean = true> {
   slug?: T;
   parent?: T;
   city?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricing-plans_select".
+ */
+export interface PricingPlansSelect<T extends boolean = true> {
+  name?: T;
+  durationDays?: T;
+  price?: T;
+  currency?: T;
+  features?:
+    | T
+    | {
+        feature?: T;
+        id?: T;
+      };
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payments_select".
+ */
+export interface PaymentsSelect<T extends boolean = true> {
+  product?: T;
+  user?: T;
+  pricingPlan?: T;
+  amount?: T;
+  currency?: T;
+  paymentMethod?: T;
+  transactionId?: T;
+  status?: T;
+  paidAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

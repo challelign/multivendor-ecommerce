@@ -2,6 +2,7 @@ import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import path from "path";
 import { buildConfig } from "payload";
+import { en } from "@payloadcms/translations/languages/en";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
 
@@ -13,14 +14,33 @@ import { Tags } from "./collections/Tags";
 import { Tenants } from "./collections/Tenants";
 import { Attributes } from "./collections/Attributes";
 import { Locations } from "./collections/Locations";
+import { PricingPlans } from "./collections/PricingPlans";
+import { Payments } from "./collections/Payments";
 import { payloadCloudPlugin } from "@payloadcms/payload-cloud";
 import { multiTenantPlugin } from "@payloadcms/plugin-multi-tenant";
+import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import type { Config } from "./payload-types";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
 export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_APP_URL,
+  email:
+    process.env.SMTP_HOST && process.env.SMTP_PASS
+      ? nodemailerAdapter({
+          defaultFromAddress: "info@hulubedej.com",
+          defaultFromName: "hulubedej",
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT) || 587,
+            auth: {
+              user: process.env.SMTP_USER || "",
+              pass: process.env.SMTP_PASS || "",
+            },
+          },
+        })
+      : undefined,
   admin: {
     user: Users.slug,
     importMap: {
@@ -36,9 +56,62 @@ export default buildConfig({
       beforeDashboard: [
         { path: "/components/admin/BeforeDashboard.tsx#BeforeDashboard" },
       ],
-      actions: [{ path: "/components/admin/actions.tsx#AdminActions" }],
+      actions: [
+        {
+          // path: "/components/admin/actions.tsx#AdminActions",
+          path: "@/components/admin/logout.tsx#Logout",
+        },
+      ],
       header: [{ path: "/components/admin/header.tsx#HeaderBanner" }],
+      providers: ["@/components/admin/LocaleSyncProvider#LocaleSyncProvider"],
     },
+  },
+  i18n: {
+    supportedLanguages: {
+      en,
+      // @ts-expect-error - 'am' is not a standard Payload locale
+      am: {
+        ...en,
+        translations: {
+          ...en.translations,
+          general: {
+            ...en.translations.general,
+            thisLanguage: "Amharic (አማርኛ)",
+          },
+          "plugin-multi-tenant": {
+            "nav-tenantSelector-label": "ሱቆች",
+          },
+        },
+      },
+    },
+    translations: {
+      en: {
+        ...en.translations,
+        general: {
+          ...en.translations.general,
+          basicInfo: "Basic Info (1)",
+          mediaDetails: "Media & Details (2)",
+          pricingPlans: "Listing & Pricing Plans (3)",
+        },
+      },
+      am: {
+        ...en.translations,
+        general: {
+          ...en.translations.general,
+          thisLanguage: "Amharic (አማርኛ)",
+          save: "መዝግብ",
+          cancel: "ሰርዝ",
+          create: "ፍጠር",
+          delete: "ሰርዝ",
+          basicInfo: "መሰረታዊ መረጃ (1)",
+          mediaDetails: "ሚዲያ እና ዝርዝሮች (2)",
+          pricingPlans: "ዝርዝር እና የዋጋ አሰጣጥ እቅዶች (3)",
+        },
+        "plugin-multi-tenant": {
+          "nav-tenantSelector-label": "ሱቆች",
+        },
+      },
+    } as any,
   },
   collections: [
     Users,
@@ -49,6 +122,8 @@ export default buildConfig({
     Tags,
     Tenants,
     Locations,
+    PricingPlans,
+    Payments,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

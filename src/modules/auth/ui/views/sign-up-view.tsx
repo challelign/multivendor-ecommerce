@@ -43,12 +43,19 @@ export const SignUpView = () => {
   const { mutate: register, isPending } = useMutation(
     trpc.auth.register.mutationOptions({
       onError: (error) => {
+        console.log("[SIGN)UP_ERROR_LOG]", error.shape);
         toast.error(error.message);
       },
-      onSuccess: async () => {
-        await queryClient.invalidateQueries(trpc.auth.session.queryFilter());
-        toast.success(t("signupSuccess"));
-        router.push("/");
+      onSuccess: (data) => {
+        if (data.message) {
+          toast.success(data.message);
+        } else {
+          toast.success(
+            t("signupSuccessVerify") ||
+              "Please check your email to verify your account.",
+          );
+        }
+        router.push(`/verify-email/pending?email=${form.getValues("email")}`);
       },
     }),
   );

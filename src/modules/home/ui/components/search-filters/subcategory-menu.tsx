@@ -1,5 +1,6 @@
 import { CategoriesGetManyOutput } from "@/modules/categories/types";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 interface Props {
   category: CategoriesGetManyOutput[1];
@@ -7,40 +8,33 @@ interface Props {
 }
 
 export const SubcategoryMenu = ({ category, isOpen }: Props) => {
-  if (
-    !isOpen ||
-    !category.subcategories ||
-    category.subcategories.length === 0
-  ) {
+  if (!isOpen || !category.subcategories || category.subcategories.length === 0) {
     return null;
   }
 
   const backgroundColor = category.color || "#F5F5F5";
   return (
     <div
-      className="absolute z-100"
-      style={{
-        top: "100%",
-        left: 0,
-      }}
+      style={{ backgroundColor }}
+      className="min-w-full w-max text-black rounded-md overflow-hidden border shadow-lg"
     >
-      {/* Invisible bridge to maintain hover */}
-      <div className="h-2 w-full" />
       <div
-        style={{ backgroundColor }}
-        className="w-full text-black rounded-md overflow-hidden border shadow-lg"
+        className={cn(
+          "p-1 grid gap-x-1",
+          category.subcategories.length > 5
+            ? "grid-rows-5 grid-flow-col"
+            : "grid-cols-1"
+        )}
       >
-        <div className="py-1">
-          {category.subcategories?.map((subcategory) => (
-            <Link
-              key={subcategory.slug}
-              href={`/${category.slug}/${subcategory.slug}`}
-              className="w-full text-left px-4 py-2 hover:bg-black hover:text-white flex justify-between items-center font-medium block"
-            >
-              {subcategory.name}
-            </Link>
-          ))}
-        </div>
+        {category.subcategories?.map((subcategory) => (
+          <Link
+            key={subcategory.slug}
+            href={`/${category.slug}/${subcategory.slug}`}
+            className="min-w-[150px] whitespace-nowrap text-left px-4 py-2 hover:bg-black hover:text-white flex justify-between items-center font-medium block"
+          >
+            {subcategory.name}
+          </Link>
+        ))}
       </div>
     </div>
   );

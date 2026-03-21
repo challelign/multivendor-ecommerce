@@ -75,7 +75,28 @@
     "and": "and",
     "privacyPolicy": "Privacy Policy",
     "sidebarPrivacy": "Privacy",
-    "sidebarTerms": "Terms"
+    "sidebarTerms": "Terms",
+    "signupSuccessVerify": "Please check your email to verify your account.",
+    "verifyEmailTitle": "Check your email",
+    "verifyEmailSubtitle": "We've sent a verification link to your email address. Please click the link to verify your account.",
+    "verifyEmailDescription": "We've sent a verification link to your email address. Please click the link to verify your account.",
+    "resendSuccess": "Verification link has been resent.",
+    "backToLogin": "Back to login",
+    "didntReceiveEmail": "Didn't receive the email?",
+    "resendEmail": "Resend",
+    "forgotPasswordTitle": "Forgot password?",
+    "forgotPasswordSubtitle": "Enter your email to receive a reset link.",
+    "sendResetLink": "Send Reset Link",
+    "resetPasswordTitle": "Set new password",
+    "resetPasswordSubtitle": "Pick something secure this time.",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "updatePassword": "Update Password",
+    "sending": "Sending...",
+    "updating": "Updating...",
+    "forgotPasswordLink": "Forgot password?",
+    "forgotPasswordSuccess": "Reset link sent to your email.",
+    "resetPasswordSuccess": "Password updated successfully."
   },
   "SortBy": {
     "curated": "Curated",
@@ -90,5 +111,16 @@
     "usernameMax": "Username must be less than 63 characters",
     "usernameRegex": "Username can only contain lowercase letters, numbers and hyphens. It must start and end with a letter or number",
     "usernameHyphens": "Username cannot contain consecutive hyphens"
+  },
+  "PaymentPage": {
+    "title": "Finalize Your Listing",
+    "description": "Please review your product details and select a payment method to publish your listing.",
+    "product": "Product",
+    "plan": "Selected Plan",
+    "amount": "Total Amount",
+    "method": "Select Payment Method",
+    "payNow": "Pay Now",
+    "securePayment": "Secure Payment Processing",
+    "orderSummary": "Order Summary"
   }
 }

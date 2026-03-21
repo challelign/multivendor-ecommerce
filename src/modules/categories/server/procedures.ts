@@ -32,7 +32,7 @@ export const categoriesRouter = createTRPCRouter({
         },
         sort: "name",
       });
-      console.log("[server] categories.getMany executed successfully");
+      // console.log("[server] categories.getMany executed successfully");
 
       const formatedData = data.docs.map((doc) => ({
         ...doc,

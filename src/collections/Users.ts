@@ -23,7 +23,28 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: "email",
   },
-  auth: true,
+  auth: {
+    verify: {
+      generateEmailHTML: (args) => {
+        const token = args?.token;
+        console.log("[Users Collection] Generating email HTML for token:", token);
+        const url = `${process.env.NEXT_PUBLIC_APP_URL}/verify-email?token=${token}`;
+        return `Verify your email: <a href="${url}">${url}</a>`;
+      },
+    },
+    forgotPassword: {
+      generateEmailHTML: (args) => {
+        const token = args?.token;
+        const url = `${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`;
+        return `Reset your password: <a href="${url}">${url}</a>`;
+      },
+    },
+    // loginWithUsername: {
+    //   allowEmailLogin: true,
+    //   requireEmail: true,
+    //   requireUsername: false,
+    // },
+  },
   fields: [
     {
       name: "username",

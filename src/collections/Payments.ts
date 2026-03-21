@@ -1,0 +1,110 @@
+import type { CollectionConfig } from "payload";
+import { onPaymentUpdate } from "../hooks/onPaymentUpdate";
+
+export const Payments: CollectionConfig = {
+  slug: "payments",
+  admin: {
+    useAsTitle: "transactionId",
+    defaultColumns: ["transactionId", "amount", "status", "paymentMethod"],
+  },
+  labels: {
+    singular: {
+      en: "Payment",
+      am: "ክፍያ",
+    },
+    plural: {
+      en: "Payments",
+      am: "ክፍያዎች",
+    },
+  },
+  hooks: {
+    afterChange: [onPaymentUpdate],
+  },
+  fields: [
+    {
+      name: "product",
+      type: "relationship",
+      relationTo: "products",
+      required: true,
+    },
+
+    {
+      name: "user",
+      type: "relationship",
+      relationTo: "users",
+      required: true,
+    },
+
+    {
+      name: "pricingPlan",
+      type: "relationship",
+      relationTo: "pricing-plans",
+    },
+
+    {
+      name: "amount",
+      type: "number",
+      required: true,
+    },
+
+    {
+      name: "currency",
+      type: "text",
+      defaultValue: "ETB",
+      admin: {
+        readOnly: true,
+      },
+    },
+
+    {
+      name: "paymentMethod",
+      type: "select",
+      options: [
+        {
+          label: "Telebirr",
+          value: "telebirr",
+        },
+        {
+          label: "M-Pesa",
+          value: "mpesa",
+        },
+        {
+          label: "Chapa",
+          value: "chapa",
+        },
+      ],
+    },
+
+    {
+      name: "transactionId",
+      type: "text",
+      required: true,
+      unique: true,
+    },
+
+    {
+      name: "status",
+      type: "select",
+      options: [
+        {
+          label: "Pending",
+          value: "pending",
+        },
+        {
+          label: "Success",
+          value: "success",
+        },
+        {
+          label: "Failed",
+          value: "failed",
+        },
+      ],
+      defaultValue: "pending",
+    },
+
+    {
+      name: "paidAt",
+      type: "date",
+    },
+  ],
+};

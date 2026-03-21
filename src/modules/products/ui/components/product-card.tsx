@@ -1,5 +1,18 @@
-import { formatCurrency, generateTenantURL } from "@/lib/utils";
-import { LocateIcon, LocationEdit, Map, MapIcon, StarIcon } from "lucide-react";
+import {
+  formatCurrency,
+  formatRelativeTime,
+  generateTenantURL,
+} from "@/lib/utils";
+import {
+  Calendar,
+  LocateIcon,
+  LocationEdit,
+  Map,
+  MapIcon,
+  StarIcon,
+  Clock,
+  TimerIcon,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +29,7 @@ interface ProductCardProps {
   subcategoryName?: string | null;
   locationName?: string | null;
   locationCity?: string | null;
+  postDate: string | null;
 }
 export const ProductCard = ({
   id,
@@ -29,6 +43,7 @@ export const ProductCard = ({
   subcategoryName,
   locationName,
   locationCity,
+  postDate,
 }: ProductCardProps) => {
   const router = useRouter();
 
@@ -61,7 +76,7 @@ export const ProductCard = ({
             ) : (
               <div className="size-9 rounded-full bg-neutral-100 border border-neutral-200 flex items-center justify-center">
                 <span className="text-xs font-semibold text-neutral-500 uppercase">
-                  {tenantSlug.slice(0, 2)}
+                  {tenantSlug && tenantSlug.slice(0, 2)}
                 </span>
               </div>
             )}
@@ -133,6 +148,14 @@ export const ProductCard = ({
                   <span className="text-neutral-400 font-normal">
                     ({reviewCount})
                   </span>
+                </span>
+              </div>
+            )}
+            {postDate && (
+              <div className="px-2.5 py-1 bg-neutral-100/80 rounded-full flex items-center gap-1.5">
+                <Clock className="size-3.5 text-neutral-500" />
+                <span className="text-xs font-medium text-neutral-600">
+                  {formatRelativeTime(postDate)}
                 </span>
               </div>
             )}

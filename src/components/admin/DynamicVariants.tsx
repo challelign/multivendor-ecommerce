@@ -69,7 +69,10 @@ const DynamicVariants: React.FC = () => {
 
   const handleAddVariant = () => {
     // Basic validation
-    if (!newVariant.sku) return alert("SKU is required.");
+    if (!newVariant.sku || newVariant.sku.trim() === "") {
+      console.log("[DynamicVariants] Validation failed: SKU is empty", newVariant);
+      return alert("SKU is required.");
+    }
     if (newVariant.price <= 0) return alert("Price must be greater than 0.");
 
     const requiredAttrsCount = variantAttributes.length;
@@ -258,6 +261,12 @@ const DynamicVariants: React.FC = () => {
             onChange={(e) =>
               setNewVariant({ ...newVariant, sku: e.target.value })
             }
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddVariant();
+              }
+            }}
             style={{
               padding: "8px",
               borderRadius: "4px",
@@ -316,6 +325,7 @@ const DynamicVariants: React.FC = () => {
         </div>
 
         <button
+          type="button"
           onClick={(e) => {
             e.preventDefault();
             handleAddVariant();
@@ -386,6 +396,7 @@ const DynamicVariants: React.FC = () => {
                 <td style={{ padding: "8px" }}>{variant.stock}</td>
                 <td style={{ padding: "8px" }}>
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.preventDefault();
                       removeVariant(index);

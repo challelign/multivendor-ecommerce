@@ -56,7 +56,7 @@ export const SearchInput = ({ disabled, defaultValue, onChange }: Props) => {
         /* added bu coderabit suggestion */
         aria-label={t("categories")}
       >
-        <ListFilterIcon />
+        <ListFilterIcon /> {t("categories")}
         {/* added bu coderabit suggestion */}
         <span className="sr-only">{t("categories")}</span>
       </Button>
