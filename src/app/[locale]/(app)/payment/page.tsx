@@ -1,27 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import {
-  Check,
-  CreditCard,
-  Wallet,
-  Smartphone,
-  ShieldCheck,
-} from "lucide-react";
+import { Check, CreditCard, Smartphone, ShieldCheck } from "lucide-react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import PaymentSkeleton from "./_components/PaymentSkeleton";
 
 interface PlanDetails {
   name: string;
@@ -30,63 +18,9 @@ interface PlanDetails {
   durationDays: string;
 }
 
-function PaymentSkeleton() {
-  return (
-    <div className="container max-w-4xl mx-auto py-12 px-4 animate-pulse">
-      <div className="text-center mb-10 space-y-3">
-        <Skeleton className="h-10 w-64 mx-auto" />
-        <Skeleton className="h-5 w-96 mx-auto" />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-6">
-          <Card className="border-none shadow-sm bg-muted/30">
-            <CardHeader>
-              <Skeleton className="h-6 w-48" />
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-4">
-                <Skeleton className="h-4 w-32" />
-                <div className="space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-20 w-full rounded-xl" />
-                  ))}
-                </div>
-              </div>
-              <Skeleton className="h-12 w-full mt-4" />
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Card className="border-none shadow-lg">
-            <CardHeader className="bg-primary/5 rounded-t-xl">
-              <Skeleton className="h-6 w-32" />
-            </CardHeader>
-            <CardContent className="pt-6 space-y-6">
-              {[1, 2].map((i) => (
-                <div key={i} className="space-y-2">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-5 w-full" />
-                </div>
-              ))}
-              <div className="pt-4 border-t">
-                <div className="flex justify-between items-end">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-10 w-32" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Skeleton className="h-20 w-full rounded-xl" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function PaymentPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const t = useTranslations("PaymentPage");
   const commonT = useTranslations("Common");
 
@@ -150,7 +84,20 @@ export default function PaymentPage() {
     <div className="container max-w-4xl mx-auto py-12 px-4">
       <div className="text-center mb-10">
         <h1 className="text-4xl font-bold tracking-tight mb-3">{t("title")}</h1>
-        <p className="text-muted-foreground text-lg">{t("description")}</p>
+        <p className="text-muted-foreground text-lg mb-6">{t("description")}</p>
+
+        {productId && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              router.push(`/admin/collections/products/${productId}`)
+            }
+            className="rounded-full shadow-sm hover:bg-muted"
+          >
+            ← {t("goBackToProduct") || "Go Back to Product"}
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -164,47 +111,71 @@ export default function PaymentPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid gap-4">
-                <p className="text-sm font-medium">{t("method")}</p>
-                <div className="grid grid-cols-1 gap-3">
-                  {paymentMethods.map((method) => (
-                    <div
-                      key={method.id}
-                      onClick={() => setSelectedMethod(method.id)}
-                      className={`
-                        relative flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all
-                        ${
-                          selectedMethod === method.id
-                            ? "border-primary bg-primary/5 shadow-md"
-                            : "border-border hover:border-muted-foreground/30 hover:bg-background"
-                        }
-                      `}
-                    >
-                      <div className={`p-2 rounded-lg mr-4 ${method.color}`}>
-                        {method.icon}
-                      </div>
-                      <div className="flex-1">
-                        <span className="font-semibold block">
-                          {method.name}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          Faster & Secure
-                        </span>
-                      </div>
-                      {selectedMethod === method.id && (
-                        <div className="bg-primary text-primary-foreground rounded-full p-1">
-                          <Check className="w-4 h-4" />
-                        </div>
-                      )}
+                {plan?.price === 0 ? (
+                  <div className="p-6 bg-green-50 border-2 border-green-100 rounded-2xl flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-300">
+                    <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center shadow-inner">
+                      <Check className="w-8 h-8" />
                     </div>
-                  ))}
-                </div>
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-bold text-green-900">
+                        {commonT("free")} {t("plan")}
+                      </h3>
+                      <p className="text-sm text-green-700 leading-relaxed max-w-[280px] mx-auto">
+                        {t("freePlanNoPayment")}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-sm font-medium">{t("method")}</p>
+                    <div className="grid grid-cols-1 gap-3">
+                      {paymentMethods.map((method) => (
+                        <div
+                          key={method.id}
+                          onClick={() => setSelectedMethod(method.id)}
+                          className={`
+                            relative flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all
+                            ${
+                              selectedMethod === method.id
+                                ? "border-primary bg-primary/5 shadow-md"
+                                : "border-border hover:border-muted-foreground/30 hover:bg-background"
+                            }
+                          `}
+                        >
+                          <div
+                            className={`p-2 rounded-lg mr-4 ${method.color}`}
+                          >
+                            {method.icon}
+                          </div>
+                          <div className="flex-1">
+                            <span className="font-semibold block">
+                              {method.name}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                              Faster & Secure
+                            </span>
+                          </div>
+                          {selectedMethod === method.id && (
+                            <div className="bg-primary text-primary-foreground rounded-full p-1">
+                              <Check className="w-4 h-4" />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
-
               <Button
-                className="w-full h-12 text-lg font-bold mt-4 shadow-lg shadow-primary/20"
+                className={`w-full h-12 text-lg font-bold mt-4 shadow-lg ${
+                  plan?.price === 0
+                    ? "bg-green-600 hover:bg-green-600 cursor-default"
+                    : "shadow-primary/20"
+                }`}
                 size="lg"
+                disabled={plan?.price === 0}
               >
-                {t("payNow")}
+                {plan?.price === 0 ? commonT("free") : t("payNow")}
               </Button>
             </CardContent>
           </Card>

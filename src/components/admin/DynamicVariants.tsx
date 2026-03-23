@@ -69,11 +69,15 @@ const DynamicVariants: React.FC = () => {
 
   const handleAddVariant = () => {
     // Basic validation
-    if (!newVariant.sku || newVariant.sku.trim() === "") {
+    const sku = newVariant.sku?.trim() || "";
+    if (!sku) {
       console.log("[DynamicVariants] Validation failed: SKU is empty", newVariant);
       return alert("SKU is required.");
     }
-    if (newVariant.price <= 0) return alert("Price must be greater than 0.");
+    const price = Number(newVariant.price);
+    const stock = Number(newVariant.stock);
+    if (isNaN(price) || price <= 0) return alert("Price must be greater than 0.");
+    if (isNaN(stock) || stock < 0) return alert("Stock cannot be negative.");
 
     const requiredAttrsCount = variantAttributes.length;
     const selectedAttrsCount = Object.keys(newVariant.attributes).length;
@@ -84,23 +88,37 @@ const DynamicVariants: React.FC = () => {
 
     // Check duplicate SKU locally before letting Payload catch it
     const currentVariants = [...variants];
-    if (currentVariants.some((v) => v.sku === newVariant.sku)) {
-      return alert(`SKU "${newVariant.sku}" already exists in this product.`);
+    if (currentVariants.some((v) => String(v.sku).trim() === sku)) {
+      return alert(`SKU "${sku}" already exists in this product.`);
     }
 
-    // Map attributes object to array structure required by Payload
-    const formattedAttributes = Object.entries(newVariant.attributes).map(
-      ([attrId, val]) => ({
-        attribute: attrId,
-        value: String(val),
-      }),
-    );
+    // Check for duplicate attribute combinations
+    const newAttrHash = Object.keys(newVariant.attributes).sort().map(k => `${k}:${newVariant.attributes[k]}`).join("|");
+    const hasDuplicateCombo = currentVariants.some((v) => {
+       const vAttrs = v.attributes || {};
+       let vAttrObj = vAttrs;
+       if (Array.isArray(vAttrs)) {
+           vAttrObj = {};
+           vAttrs.forEach((a: any) => {
+               if (a?.attribute) {
+                 const id = typeof a.attribute === "string" ? a.attribute : a.attribute.id;
+                 vAttrObj[id] = a.value;
+               }
+           });
+       }
+       const vHash = Object.keys(vAttrObj).sort().map(k => `${k}:${vAttrObj[k]}`).join("|");
+       return vHash === newAttrHash;
+    });
+
+    if (hasDuplicateCombo) {
+      return alert("This exact combination of attributes already exists as a variant.");
+    }
 
     const variantToPush = {
-      sku: newVariant.sku,
-      price: Number(newVariant.price),
-      stock: Number(newVariant.stock),
-      attributes: formattedAttributes,
+      sku: sku,
+      price: price,
+      stock: stock,
+      attributes: { ...newVariant.attributes },
     };
 
     console.log(`[DynamicVariants] Adding variant:`, variantToPush);
@@ -379,13 +397,14 @@ const DynamicVariants: React.FC = () => {
               >
                 <td style={{ padding: "8px" }}>{variant.sku}</td>
                 {variantAttributes.map((attr) => {
-                  const attrVal = variant.attributes?.find((a: any) => {
-                    const id =
-                      typeof a.attribute === "string"
-                        ? a.attribute
-                        : a.attribute?.id;
-                    return id === attr.id;
-                  })?.value;
+                  let attrVal = variant.attributes?.[attr.id];
+                  if (Array.isArray(variant.attributes)) {
+                     const a = variant.attributes.find((a: any) => {
+                        const id = typeof a.attribute === "string" ? a.attribute : a.attribute?.id;
+                        return id === attr.id;
+                     });
+                     if (a) attrVal = a.value;
+                  }
                   return (
                     <td key={attr.id} style={{ padding: "8px" }}>
                       {attrVal || "-"}

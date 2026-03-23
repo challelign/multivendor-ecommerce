@@ -16,6 +16,23 @@ export const Categories: CollectionConfig = {
       am: "ምድቦች",
     },
   },
+  hooks: {
+    beforeChange: [
+      async ({ data, req }) => {
+        if (data.parent) {
+          const parentId = typeof data.parent === "string" ? data.parent : data.parent.id;
+          const parentDoc = await req.payload.findByID({ collection: "categories", id: parentId });
+          if (parentDoc.parent) {
+            throw new Error("Categories can only be nested one level deep (Parent -> Subcategory).");
+          }
+          data.path = `${parentDoc.slug}/${data.slug}`;
+        } else {
+          data.path = data.slug;
+        }
+        return data;
+      }
+    ]
+  },
   fields: [
     {
       name: "name",
@@ -36,6 +53,16 @@ export const Categories: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+    },
+    {
+      name: "path",
+      type: "text",
+      index: true,
+      admin: {
+        readOnly: true,
+        position: "sidebar",
+        description: "Auto-generated hierarchical path (e.g., electronics/laptops)",
+      },
     },
     {
       name: "color",

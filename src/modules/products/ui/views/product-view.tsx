@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
+import { ImageCarosel } from "../components/image-carosel";
 
 interface ProductViewProps {
   productId: string;
@@ -26,18 +27,9 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
     trpc.products.getOne.queryOptions({ id: productId }),
   );
   return (
-    <div className="px-4 lg:px-12 py-8">
+    <div className="px-4 lg:px-12 py-4">
       <div className="border rounded-sm bg-white overflow-hidden">
-        <div className="relative aspect-[3.9] border-b">
-          {/* <div className="relative aspect-[4.9] border-b"> */}
-
-          <Image
-            src={data.image?.url || "/placeholder.jpg"}
-            alt={data.name}
-            fill
-            className="object-cover"
-          />
-        </div>
+        <ImageCarosel data={data} />
 
         <div className="grid grid-cols-1 lg:grid-cols-6">
           <div className="col-span-4">
@@ -157,13 +149,100 @@ export const ProductViewSkeleton = () => {
   return (
     <div className="px-4 lg:px-12 py-10">
       <div className="border rounded-sm bg-white overflow-hidden">
-        <div className="relative aspect-[3.9] border-b">
-          <Image
-            src="/placeholder.png"
-            alt="Placeholder"
-            fill
-            className="object-cover"
-          />
+        {/* Main image shimmer */}
+        <div className="relative aspect-[3.9] border-b bg-gray-200 animate-pulse" />
+
+        {/* Thumbnail strip shimmer */}
+        <div className="flex gap-2 px-6 py-4 border-b">
+          {[...Array(4)].map((_, i) => (
+            <div
+              key={i}
+              className="shrink-0 size-16 lg:size-20 rounded bg-gray-200 animate-pulse"
+            />
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-6">
+          {/* ── Left column ── */}
+          <div className="col-span-4">
+            {/* Title */}
+            <div className="p-6 space-y-3">
+              <div className="h-8 w-2/3 bg-gray-200 animate-pulse rounded" />
+              <div className="h-5 w-1/3 bg-gray-200 animate-pulse rounded" />
+            </div>
+
+            {/* Price + tenant + stars bar */}
+            <div className="border-y flex">
+              <div className="px-6 py-4 flex items-center justify-center border-r">
+                <div className="h-8 w-24 bg-gray-200 animate-pulse rounded" />
+              </div>
+              <div className="px-6 py-4 flex items-center gap-2 lg:border-r">
+                <div className="size-5 rounded-full bg-gray-200 animate-pulse shrink-0" />
+                <div className="h-4 w-28 bg-gray-200 animate-pulse rounded" />
+              </div>
+              <div className="hidden lg:flex px-6 py-4 items-center gap-1">
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="size-4 rounded bg-gray-200 animate-pulse"
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile stars bar */}
+            <div className="flex lg:hidden px-6 py-4 items-center gap-1 border-b">
+              {[...Array(5)].map((_, i) => (
+                <div
+                  key={i}
+                  className="size-4 rounded bg-gray-200 animate-pulse"
+                />
+              ))}
+              <div className="h-4 w-16 bg-gray-200 animate-pulse rounded ml-1" />
+            </div>
+
+            {/* Description lines */}
+            <div className="p-6 space-y-2">
+              <div className="h-4 bg-gray-200 animate-pulse rounded w-full" />
+              <div className="h-4 bg-gray-200 animate-pulse rounded w-5/6" />
+              <div className="h-4 bg-gray-200 animate-pulse rounded w-4/6" />
+              <div className="h-4 bg-gray-200 animate-pulse rounded w-3/6" />
+            </div>
+          </div>
+
+          {/* ── Right column ── */}
+          <div className="col-span-2">
+            <div className="border-t lg:border-t-0 lg:border-l h-full">
+              {/* Add-to-cart area */}
+              <div className="flex flex-col gap-4 p-6 border-b">
+                <div className="flex gap-2">
+                  <div className="h-10 flex-1 bg-gray-200 animate-pulse rounded" />
+                  <div className="size-10 bg-gray-200 animate-pulse rounded" />
+                </div>
+                <div className="h-4 w-40 bg-gray-200 animate-pulse rounded mx-auto" />
+              </div>
+
+              {/* Ratings */}
+              <div className="p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="h-6 w-20 bg-gray-200 animate-pulse rounded" />
+                  <div className="h-4 w-24 bg-gray-200 animate-pulse rounded" />
+                </div>
+                <div className="space-y-3 mt-4">
+                  {[...Array(5)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="grid grid-cols-[auto_1fr_auto] gap-3 items-center"
+                    >
+                      <div className="h-4 w-12 bg-gray-200 animate-pulse rounded" />
+                      <div className="h-3 bg-gray-200 animate-pulse rounded-full" />
+                      <div className="h-4 w-8 bg-gray-200 animate-pulse rounded" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -69,6 +69,7 @@ export const Products: CollectionConfig = {
                   },
                   type: "number",
                   required: true,
+                  index: true,
                   admin: {
                     description: {
                       en: "Price in ETB",
@@ -116,6 +117,7 @@ export const Products: CollectionConfig = {
                   relationTo: "categories",
                   hasMany: false,
                   required: true,
+                  index: true,
                   admin: {
                     width: "50%",
                     components: {
@@ -137,6 +139,7 @@ export const Products: CollectionConfig = {
                   type: "relationship",
                   relationTo: "categories",
                   hasMany: false,
+                  index: true,
                   // required: true,
                   admin: {
                     width: "50%",
@@ -299,6 +302,7 @@ export const Products: CollectionConfig = {
                   relationTo: "locations",
                   hasMany: false,
                   required: true,
+                  index: true,
                   admin: {
                     width: "50%",
                     components: {
@@ -456,6 +460,57 @@ export const Products: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: "status",
+      label: {
+        en: "Status",
+        am: "ሁኔታ",
+      },
+      type: "select",
+      options: [
+        { label: "Draft", value: "draft" },
+        { label: "Active", value: "active" },
+        { label: "Expired", value: "expired" },
+      ],
+      defaultValue: "draft",
+      admin: {
+        position: "sidebar",
+        components: {
+          Label: "@/components/admin/LocalizedLabel#default",
+        },
+      },
+    },
+    {
+      name: "isFeatured",
+      label: {
+        en: "Featured Listing",
+        am: "ልዩ ማስታወቂያ",
+      },
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        components: {
+          Label: "@/components/admin/LocalizedLabel#default",
+        },
+      },
+    },
+    {
+      name: "views",
+      label: {
+        en: "Views Count",
+        am: "እይታዎች ብዛት",
+      },
+      type: "number",
+      defaultValue: 0,
+      admin: {
+        readOnly: true,
+        position: "sidebar",
+        components: {
+          Label: "@/components/admin/LocalizedLabel#default",
+        },
+      },
     },
     {
       name: "expiryDate",

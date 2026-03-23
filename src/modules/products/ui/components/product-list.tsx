@@ -37,7 +37,7 @@ export const ProductList = ({ category, tenantSlug, narrowView }: Props) => {
       ),
     );
 
-  // console.log("[data]", JSON.stringify(data, null, 2));
+  console.log("[data]", JSON.stringify(data, null, 2));
   if (data.pages?.[0]?.docs.length === 0) {
     return (
       <div className="border border-black border-dashed flex items-center justify-center p-8 flex-col gap-y-4 bg-white w-full rounded-lg">

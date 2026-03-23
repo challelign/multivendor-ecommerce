@@ -33,7 +33,9 @@
     "viewAll": "ሁሉንም ይመልከቱ",
     "back": "ተመለስ",
     "loadMore": "ተጨማሪ ጫን...",
-    "library": "ቤተ-መጽሐፍት"
+    "library": "ቤተ-መጽሐፍት",
+    "all": "ሁሉም",
+    "free": "በነፃ"
   },
   "ProductList": {
     "title": "ለእርስዎ የተመረጡ"
@@ -122,6 +124,8 @@
     "method": "የክፍያ ዘዴ ይምረጡ",
     "payNow": "አሁን ይክፈሉ",
     "securePayment": "አስተማማኝ የክፍያ ሂደት",
-    "orderSummary": "የትዕዛዝ ማጠቃለያ"
+    "orderSummary": "የትዕዛዝ ማጠቃለያ",
+    "goBackToProduct": "ወደ ምርት ይመለሱ",
+    "freePlanNoPayment": "ይህ ምርት በነፃ እቅድ ላይ ያለ ስለሆነ ክፍያ አያስፈልገውም።"
   }
 }

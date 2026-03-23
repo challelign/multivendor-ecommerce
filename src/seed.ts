@@ -60,25 +60,81 @@ const seed = async () => {
     });
   }
 
-  // Non-destructive category seeded.
-  // We no longer clear existing categories.
+  // ── Clear attributes & categories before every seed run ─────────────────
+  // This prevents stale scoped-slug attributes from one run leaking into
+  // the next. Users (tenant / admin) are NOT touched.
+  console.log("[Seed] Clearing attributes and categories...");
+  const existingAttributes = await payload.find({
+    collection: "attributes",
+    limit: 1000,
+  });
+  for (const attr of existingAttributes.docs) {
+    await payload.delete({ collection: "attributes", id: attr.id });
+  }
+  // Delete subcategories first (they have a parent FK), then top-level.
+  const allCategories = await payload.find({
+    collection: "categories",
+    limit: 1000,
+    where: { parent: { exists: true } },
+  });
+  for (const cat of allCategories.docs) {
+    await payload.delete({ collection: "categories", id: cat.id });
+  }
+  const topCategories = await payload.find({
+    collection: "categories",
+    limit: 1000,
+  });
+  for (const cat of topCategories.docs) {
+    await payload.delete({ collection: "categories", id: cat.id });
+  }
+  console.log("[Seed] Cleared. Seeding fresh data...");
 
   // Helper function to create attributes and return their IDs
-  const createAttributes = async (attributesArr: any[]) => {
+  // scopeSlug should be the subcategory (or category) slug so that
+  // generic slugs like "type" or "condition" don't collide across categories.
+  const createAttributes = async (attributesArr: any[], scopeSlug: string) => {
     const attributeIds: string[] = [];
     for (const attr of attributesArr) {
       if (!attr) continue;
+
+      const rawSlug = attr.slug || attr.name.toLowerCase().replace(/\s+/g, "-");
+      // Scope the slug to the parent so "type" in one subcategory never
+      // collides with "type" in another.
+      const scopedSlug = `${scopeSlug}__${rawSlug}`;
 
       const existingAttr = await payload.find({
         collection: "attributes",
         where: {
           slug: {
-            equals: attr.slug || attr.name.toLowerCase().replace(/\s+/g, "-"),
+            equals: scopedSlug,
           },
         },
       });
 
       if (existingAttr.docs.length > 0 && existingAttr.docs[0]) {
+        // Update existing attribute to keep options/settings fresh
+        await payload.update({
+          collection: "attributes",
+          id: existingAttr.docs[0].id,
+          data: {
+            name: {
+              en: attr.name,
+              am: (attr as any).name_am || attr.name,
+            },
+            filterable: attr.filterable !== undefined ? attr.filterable : true,
+            searchable: attr.searchable !== undefined ? attr.searchable : true,
+            isVariant: attr.isVariant || false,
+            options:
+              attr.options?.map((opt: any) => ({
+                label: {
+                  en: opt.label,
+                  am: opt.label_am || opt.label,
+                },
+                value: opt.value,
+              })) || undefined,
+          },
+          locale: "all",
+        } as any);
         attributeIds.push(existingAttr.docs[0].id);
       } else {
         // Map old schema to new Attributes schema
@@ -97,7 +153,7 @@ const seed = async () => {
               en: attr.name,
               am: (attr as any).name_am || attr.name,
             },
-            slug: attr.slug || attr.name.toLowerCase().replace(/\s+/g, "-"),
+            slug: scopedSlug,
             fieldType: fieldType,
             options:
               attr.options?.map((opt: any) => ({
@@ -108,9 +164,9 @@ const seed = async () => {
                 value: opt.value,
               })) || undefined,
             required: false,
-            filterable: true,
-            searchable: true,
-            isVariant: false, // Defaulting to false for seeded items
+            filterable: attr.filterable !== undefined ? attr.filterable : true,
+            searchable: attr.searchable !== undefined ? attr.searchable : true,
+            isVariant: attr.isVariant || false,
           },
           locale: "all",
           skipValidation: true,
@@ -130,6 +186,7 @@ const seed = async () => {
 
     const parentAttributeIds = await createAttributes(
       (category as any).attributes || [],
+      category.slug,
     );
 
     if (existingParent.docs.length > 0) {
@@ -140,6 +197,9 @@ const seed = async () => {
         id: parentCategory.id,
         data: {
           attributes: parentAttributeIds,
+          variantAttributes: parentAttributeIds.filter(
+            (_, i) => (category as any).attributes?.[i]?.isVariant,
+          ),
         },
       });
     } else {
@@ -154,6 +214,9 @@ const seed = async () => {
           color: (category as any).color,
           parent: null,
           attributes: parentAttributeIds,
+          variantAttributes: parentAttributeIds.filter(
+            (_, i) => (category as any).attributes?.[i]?.isVariant,
+          ),
         },
         locale: "all",
         skipValidation: true,
@@ -168,6 +231,7 @@ const seed = async () => {
 
       const subAttributeIds = await createAttributes(
         subcategory.attributes || [],
+        subcategory.slug,
       );
 
       if (existingSub.docs.length === 0) {
@@ -181,6 +245,9 @@ const seed = async () => {
             slug: subcategory.slug,
             parent: parentCategory.id,
             attributes: subAttributeIds,
+            variantAttributes: subAttributeIds.filter(
+              (_, i) => subcategory.attributes?.[i]?.isVariant,
+            ),
           },
           locale: "all",
           skipValidation: true,
@@ -188,11 +255,14 @@ const seed = async () => {
       } else {
         // Correctly update existing subcategory with new attributes
         if (existingSub.docs[0]) {
-           await payload.update({
+          await payload.update({
             collection: "categories",
             id: existingSub.docs[0].id,
             data: {
               attributes: subAttributeIds,
+              variantAttributes: subAttributeIds.filter(
+                (_, i) => subcategory.attributes?.[i]?.isVariant,
+              ),
             },
           });
         }

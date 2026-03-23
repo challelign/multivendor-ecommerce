@@ -71,20 +71,29 @@ const DynamicAttributes: React.FC = () => {
   const prevCategoryId = useRef<string | undefined>(undefined);
   const prevSubcategoryId = useRef<string | undefined>(undefined);
 
-  // ── Build localValues map from a specs array (handles ObjectId) ───────────
+  // ── Build localValues map from a specs array or object ───────────
   const buildLocalValues = (
     specs: unknown,
     attrIds: Set<string>,
   ): Record<string, string> => {
-    if (!Array.isArray(specs)) return {};
+    if (!specs) return {};
     const result: Record<string, string> = {};
-    for (const spec of specs) {
-      if (!spec || typeof spec !== "object") continue;
-      const id = toStringId((spec as any).attribute);
-      // Only restore if this attribute is still valid for the current subcategory
-      if (id && attrIds.has(id)) {
-        result[id] = String((spec as any).value ?? "");
+
+    if (Array.isArray(specs)) {
+      for (const spec of specs) {
+        if (!spec || typeof spec !== "object") continue;
+        const id = toStringId((spec as any).attribute);
+        // Only restore if this attribute is still valid for the current subcategory
+        if (id && attrIds.has(id)) {
+          result[id] = String((spec as any).value ?? "");
+        }
       }
+    } else if (typeof specs === "object") {
+       for (const [key, val] of Object.entries(specs)) {
+         if (attrIds.has(key)) {
+           result[key] = String(val ?? "");
+         }
+       }
     }
     return result;
   };
@@ -155,11 +164,12 @@ const DynamicAttributes: React.FC = () => {
     const next = { ...localValues, [attrId]: val };
     setLocalValues(next);
 
-    // Write clean plain-object array to the JSON field (no ObjectIds)
-    const specs = Object.entries(next)
-      .filter(([, v]) => v !== "")
-      .map(([attribute, value]) => ({ attribute, value }));
-    setValue(specs.length > 0 ? specs : null);
+    // Write clean plain-object to the JSON field
+    const specs: Record<string, string> = {};
+    for (const [k, v] of Object.entries(next)) {
+      if (v !== "") specs[k] = v;
+    }
+    setValue(Object.keys(specs).length > 0 ? specs : null);
   };
 
   // ── Render ────────────────────────────────────────────────────────────────

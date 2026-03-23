@@ -14,3 +14,22 @@
 
 5. Pricing Plan: Register price plan like
 6. register products
+
+# Top categories: 14 | Subcategories: 164 | Total attributes: 359
+
+# Category Subcategories
+
+Vehicles 10 (Cars, Motorcycles, Trucks, Buses, Construction, Boats, etc.)
+Property 12 (For Sale, For Rent, Commercial, Land, Event Venues, etc.)
+Phones & Tablets 10 (Mobile Phones, Tablets, Smartwatches, Accessories, etc.)
+Electronics 14 (Laptops, Desktops, Cameras, Security, TV, Audio, etc.)
+Home, Furniture & Appliances 11 (Furniture, Appliances, Kitchen, Lighting, etc.)
+Fashion 10 (Women's/Men's/Children's Clothing, Shoes, Jewelry, etc.)
+Beauty & Personal Care 11 (Makeup, Skincare, Hair, Fragrances, etc.)
+Services 15 (Auto, IT, Legal, Financial, Travel, etc.)
+Repair & Construction Tools 13 (Power Tools, Electrical, Plumbing, Safety, etc.)
+Commercial Equipment & Tools 11 (Manufacturing, Restaurant, Medical, Lab, etc.)
+Leisure & Activities 11 (Sports, Gym, Camping, Bicycles, Books, etc.)
+Babies & Kids 11 (Baby Gear, Toys, Clothing, School Supplies, etc.)
+Food, Agriculture & Farming 9+ (Farm Machinery, Tractors, Seeds, etc.)
+Animals (Pets, Breeding, Health Products, etc.)

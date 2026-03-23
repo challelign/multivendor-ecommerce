@@ -3,103 +3,163 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "@payloadcms/ui";
 
-/**
- * Cache for attribute names to avoid redundant API calls within the same session.
- */
+/** In-module cache to avoid redundant API calls across rows in the same page load */
 const attributeCache: Record<string, string> = {};
 
+type AttrPair = { label: string; value: string };
+
 /**
- * JSONAttributesCell Component
+ * JSONAttributesCell
  *
- * Formats JSON attribute/variant data into a human-readable string for the list view.
- * Example input: [{"attribute":"69ac...", "value":"i7"}]
- * Example output: "Processor: i7"
+ * Renders specification / variant JSON as compact, readable badge pills.
+ * Handles three formats:
+ *  - JS object / array  (passed directly from Payload's list view)
+ *  - JSON string        (if stored as raw string)
+ *  - null / undefined   (renders nothing)
  */
 const JSONAttributesCell: React.FC<any> = ({ cellData }) => {
-  const [formattedData, setFormattedData] = useState<string>("");
+  const [pairs, setPairs] = useState<AttrPair[]>([]);
+  const [loading, setLoading] = useState(false);
   const { i18n } = useTranslation();
   const currentLocale = i18n.language || "en";
 
   useEffect(() => {
-    if (!cellData) {
-      setFormattedData("");
+    if (cellData === null || cellData === undefined || cellData === "") {
+      setPairs([]);
       return;
     }
 
-    // Handle both array and string (if JSON is stored as raw string)
-    let data = cellData;
+    // Normalize: accept both Array<attribute, value> and {[attrId]: value}
+    let data: any = cellData;
     if (typeof cellData === "string") {
       try {
         data = JSON.parse(cellData);
-      } catch (e) {
-        setFormattedData(cellData); // Fallback to raw string
+      } catch {
+        setPairs([{ label: "", value: cellData }]);
         return;
       }
     }
 
-    if (!Array.isArray(data)) {
-      setFormattedData(String(data));
+    let normalized: any[] = [];
+    if (Array.isArray(data)) {
+      normalized = data;
+    } else if (typeof data === "object" && data !== null) {
+      // Handle {[attrId]: value}
+      normalized = Object.entries(data).map(([attribute, value]) => ({
+        attribute,
+        value,
+      }));
+    } else {
+      setPairs([{ label: "", value: String(data) }]);
       return;
     }
 
-    const processData = async () => {
-      const parts = await Promise.all(
-        data.map(async (item: any) => {
-          const attrId = item.attribute;
-          const value = item.value;
+    if (normalized.length === 0) {
+      setPairs([]);
+      return;
+    }
 
-          if (!attrId) return value;
+    setLoading(true);
 
-          const cachedName = attributeCache[attrId];
-          if (cachedName) return `${cachedName}: ${value}`;
+    const resolve = async () => {
+      const resolved = await Promise.all(
+        normalized.map(async (item: any): Promise<AttrPair> => {
+          const attrId: string = item.attribute ?? "";
+          const rawValue = item.value ?? item.label ?? "";
+          const value = String(rawValue);
 
-          let attrName = attrId;
+          if (!attrId) return { label: "", value };
+
+          // Use cache when possible
+          if (attributeCache[attrId]) {
+            return { label: attributeCache[attrId], value };
+          }
+
           try {
             const res = await fetch(`/api/attributes/${attrId}?depth=0`);
             if (res.ok) {
               const attrData = await res.json();
               const name = attrData.name;
+              let label = attrId;
 
-              // Handle localized name
               if (typeof name === "object" && name !== null) {
-                attrName = String(
-                  name[currentLocale] ||
-                    name["en"] ||
-                    Object.values(name)[0] ||
-                    attrId,
-                );
-              } else {
-                attrName = String(name || attrId);
+                label =
+                  name[currentLocale] ??
+                  name["en"] ??
+                  Object.values(name)[0] ??
+                  attrId;
+              } else if (typeof name === "string") {
+                label = name || attrId;
               }
 
-              attributeCache[attrId] = attrName;
+              label = String(label);
+              attributeCache[attrId] = label;
+              return { label, value };
             }
-          } catch (e) {
-            // Fallback to ID
+          } catch {
+            // fall through to ID
           }
-          return `${attrName}: ${value}`;
-        })
+
+          return { label: attrId, value };
+        }),
       );
-      setFormattedData(parts.join(", "));
+
+      setPairs(resolved);
+      setLoading(false);
     };
 
-    processData();
+    resolve();
   }, [cellData, currentLocale]);
 
   if (!cellData) return null;
 
+  if (loading) {
+    return (
+      <span style={{ fontSize: "0.78rem", color: "#9ca3af" }}>Loading…</span>
+    );
+  }
+
+  if (pairs.length === 0) return null;
+
   return (
     <div
       style={{
-        fontSize: "0.85rem",
-        maxWidth: "300px",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "4px",
+        maxWidth: "320px",
       }}
-      title={formattedData}
     >
-      {formattedData || "..."}
+      {pairs.map((p, i) => (
+        <span
+          key={i}
+          title={p.label ? `${p.label}: ${p.value}` : p.value}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "3px",
+            padding: "2px 7px",
+            borderRadius: "9999px",
+            fontSize: "0.72rem",
+            fontWeight: 500,
+            lineHeight: "1.5",
+            background: "#f3f4f6",
+            border: "1px solid #e5e7eb",
+            color: "#374151",
+            whiteSpace: "nowrap",
+            maxWidth: "160px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {p.label && (
+            <span style={{ color: "#6b7280", fontWeight: 400 }}>
+              {p.label}:
+            </span>
+          )}
+          <span style={{ color: "#111827" }}>{p.value}</span>
+        </span>
+      ))}
     </div>
   );
 };

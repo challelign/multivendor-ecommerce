@@ -230,6 +230,10 @@ export interface Category {
   id: string;
   name: string;
   slug: string;
+  /**
+   * Auto-generated hierarchical path (e.g., electronics/laptops)
+   */
+  path?: string | null;
   color?: string | null;
   parent?: (string | null) | Category;
   subcategories?: {
@@ -329,6 +333,9 @@ export interface Product {
    * The payment associated with this product listing
    */
   payment?: (string | null) | Payment;
+  status?: ('draft' | 'active' | 'expired') | null;
+  isFeatured?: boolean | null;
+  views?: number | null;
   /**
    * The date when this listing expires, this date will automaticaly set based on the pricing plan and payment status
    */
@@ -577,6 +584,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  path?: T;
   color?: T;
   parent?: T;
   subcategories?: T;
@@ -627,6 +635,9 @@ export interface ProductsSelect<T extends boolean = true> {
   tags?: T;
   pricingPlan?: T;
   payment?: T;
+  status?: T;
+  isFeatured?: T;
+  views?: T;
   expiryDate?: T;
   updatedAt?: T;
   createdAt?: T;
