@@ -416,7 +416,29 @@ export interface Payment {
   currency?: string | null;
   paymentMethod?: ('telebirr' | 'mpesa' | 'chapa') | null;
   transactionId: string;
-  status?: ('pending' | 'success' | 'failed') | null;
+  status?: ('initiated' | 'pending' | 'success' | 'failed') | null;
+  merchOrderId?: string | null;
+  orderRequestId?: string | null;
+  prepayId?: string | null;
+  checkoutUrl?: string | null;
+  rawRequest?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  rawResponse?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   paidAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -710,6 +732,12 @@ export interface PaymentsSelect<T extends boolean = true> {
   paymentMethod?: T;
   transactionId?: T;
   status?: T;
+  merchOrderId?: T;
+  orderRequestId?: T;
+  prepayId?: T;
+  checkoutUrl?: T;
+  rawRequest?: T;
+  rawResponse?: T;
   paidAt?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -8,8 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Check, CreditCard, Smartphone, ShieldCheck } from "lucide-react";
+import { useTRPC } from "@/trpc/client";
+import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 
 import PaymentSkeleton from "./_components/PaymentSkeleton";
+import { createTelebirrOrderAction } from "./actions";
 
 interface PlanDetails {
   name: string;
@@ -24,13 +28,17 @@ export default function PaymentPage() {
   const t = useTranslations("PaymentPage");
   const commonT = useTranslations("Common");
 
-  const productId = searchParams.get("productId");
+  const productId = searchParams.get("productId") || "";
   const productName = searchParams.get("productName");
   const planId = searchParams.get("planId");
 
   const [plan, setPlan] = useState<PlanDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedMethod, setSelectedMethod] = useState<string>("telebirr");
+
+  const trpc = useTRPC();
+  const { data: session } = useQuery(trpc.auth.session.queryOptions());
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (!planId) {
@@ -54,6 +62,52 @@ export default function PaymentPage() {
 
     fetchPlan();
   }, [planId]);
+
+  const handlePayment = async () => {
+    if (!session?.user) {
+      toast.error(t("pleaseLogin") || "Please login to proceed with payment");
+      router.push("/sign-in");
+      return;
+    }
+
+    if (!productId || typeof productId !== "string") {
+      toast.error("Invalid product ID");
+      return;
+    }
+
+    if (selectedMethod === "telebirr") {
+      setIsProcessing(true);
+      try {
+        const response = await createTelebirrOrderAction({
+          title: `${productName || "Product"} - ${plan?.name || "Plan"}`,
+          amount: plan?.price || 0,
+          productId: productId,
+        });
+
+        if (response.checkOutUrl) {
+          window.location.href = response.checkOutUrl;
+        } else {
+          toast.error(
+            response.error ||
+              t("paymentFailed") ||
+              "Failed to initiate Telebirr payment",
+          );
+        }
+      } catch (error) {
+        console.error("Payment Error:", error);
+        toast.error(
+          t("paymentError") || "An error occurred during payment processing",
+        );
+      } finally {
+        setIsProcessing(false);
+      }
+    } else {
+      toast.info(
+        t("methodNotImplemented") ||
+          "This payment method is not yet implemented",
+      );
+    }
+  };
 
   const paymentMethods = [
     {
@@ -173,9 +227,19 @@ export default function PaymentPage() {
                     : "shadow-primary/20"
                 }`}
                 size="lg"
-                disabled={plan?.price === 0}
+                onClick={handlePayment}
+                disabled={plan?.price === 0 || isProcessing}
               >
-                {plan?.price === 0 ? commonT("free") : t("payNow")}
+                {isProcessing ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    {t("processing") || "Processing..."}
+                  </div>
+                ) : plan?.price === 0 ? (
+                  commonT("free")
+                ) : (
+                  t("payNow")
+                )}
               </Button>
             </CardContent>
           </Card>

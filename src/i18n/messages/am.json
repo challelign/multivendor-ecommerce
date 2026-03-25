@@ -126,6 +126,9 @@
     "securePayment": "አስተማማኝ የክፍያ ሂደት",
     "orderSummary": "የትዕዛዝ ማጠቃለያ",
     "goBackToProduct": "ወደ ምርት ይመለሱ",
-    "freePlanNoPayment": "ይህ ምርት በነፃ እቅድ ላይ ያለ ስለሆነ ክፍያ አያስፈልገውም።"
+    "freePlanNoPayment": "ይህ ምርት በነፃ እቅድ ላይ ያለ ስለሆነ ክፍያ አያስፈልገውም።",
+    "processing": "ክፍያ በመፈፀም ላይ",
+    "methodNotImplemented": "ይህ የክፍያ አማራጭ ገና አልተካተተም።",
+    "pleaseLogin": "ለመቀጠል እባክዎን ይግቡ"
   }
 }

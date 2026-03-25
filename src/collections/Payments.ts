@@ -87,6 +87,10 @@ export const Payments: CollectionConfig = {
       type: "select",
       options: [
         {
+          label: "Initiated",
+          value: "initiated",
+        },
+        {
           label: "Pending",
           value: "pending",
         },
@@ -99,9 +103,39 @@ export const Payments: CollectionConfig = {
           value: "failed",
         },
       ],
-      defaultValue: "pending",
+      defaultValue: "initiated",
     },
 
+    {
+      name: "merchOrderId",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
+      name: "orderRequestId",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
+      name: "prepayId",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
+      name: "checkoutUrl",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
+      name: "rawRequest",
+      type: "json",
+      admin: { readOnly: true },
+    },
+    {
+      name: "rawResponse",
+      type: "json",
+      admin: { readOnly: true },
+    },
     {
       name: "paidAt",
       type: "date",

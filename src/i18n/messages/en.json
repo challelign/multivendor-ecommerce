@@ -125,6 +125,9 @@
     "securePayment": "Secure Payment Processing",
     "orderSummary": "Order Summary",
     "goBackToProduct": "Go Back to Product",
-    "freePlanNoPayment": "This product is on a Free Plan and does not require payment."
+    "freePlanNoPayment": "This product is on a Free Plan and does not require payment.",
+    "processing": "Processing payment...",
+    "methodNotImplemented": "This payment method is not yet implemented.",
+    "pleaseLogin": "Please login to proceed with payment"
   }
 }

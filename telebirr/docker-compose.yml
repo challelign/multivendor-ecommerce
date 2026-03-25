@@ -1,0 +1,33 @@
+services:
+  ezibus-telebirr-integration:
+    container_name: ezibus-telebirr-payment
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${HOST_PORT:-9282}:${PORT:-8000}" 
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      LOG_DIR: ${LOG_DIR:-/app/data/logs}
+      # Critical: Add ALL required environment variables
+      DB_HOST: ${DB_HOST}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DIALECT: ${DB_DIALECT:-postgres}
+      TELEBIRR_BASE_URL: ${TELEBIRR_BASE_URL}
+      TELEBIRR_WEB_BASE_URL: ${TELEBIRR_WEB_BASE_URL}
+      TELEBIRR_NOTIFY_URL: ${TELEBIRR_NOTIFY_URL}
+      TELEBIRR_REDIRECT_URL: ${TELEBIRR_REDIRECT_URL}
+      TELEBIRR_FABRIC_APP_ID: ${TELEBIRR_FABRIC_APP_ID}
+      TELEBIRR_APP_SECRET: ${TELEBIRR_APP_SECRET}
+      TELEBIRR_MERCHANT_APP_ID: ${TELEBIRR_MERCHANT_APP_ID}
+      TELEBIRR_MERCHANT_CODE: ${TELEBIRR_MERCHANT_CODE}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
+    volumes:
+      - ./logs:/app/data/logs
+    # restart: unless-stopped
+    
