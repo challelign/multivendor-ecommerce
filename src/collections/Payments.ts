@@ -137,6 +137,21 @@ export const Payments: CollectionConfig = {
       admin: { readOnly: true },
     },
     {
+      name: "paymentOrderId",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
+      name: "transId",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
+      name: "tradeStatus",
+      type: "text",
+      admin: { readOnly: true },
+    },
+    {
       name: "paidAt",
       type: "date",
     },

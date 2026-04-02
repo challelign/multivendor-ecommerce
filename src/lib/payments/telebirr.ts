@@ -118,7 +118,9 @@ export function signRequestObject(requestObject: any, privateKey: string) {
   let signStrList: string[] = [];
   for (let i = 0; i < fields.length; i++) {
     let key = fields[i];
-    signStrList.push(key + "=" + fieldMap[key]);
+    if (key) {
+      signStrList.push(key + "=" + fieldMap[key]);
+    }
   }
   let signOriginStr = signStrList.join("&");
   console.log("signOriginStr", signOriginStr);
@@ -290,4 +292,204 @@ export function createCheckoutUrl(prepayId: string) {
     rawRequest +
     "&version=1.0&trade_type=Checkout"
   );
+}
+
+/**
+ * Query the status of a Telebirr order.
+ */
+export async function queryOrder(merchOrderId: string, fabricToken: string) {
+  const timestamp = createTimeStamp();
+  const nonce_str = createNonceStr();
+
+  const reqObject: any = {
+    timestamp,
+    nonce_str,
+    method: "payment.queryorder",
+    version: "1.0",
+    biz_content: {
+      appid: process.env.TELEBIRR_MERCHANT_APP_ID,
+      merch_code: process.env.TELEBIRR_MERCHANT_CODE,
+      merch_order_id: merchOrderId,
+    },
+  };
+
+  // Format private key correctly
+  let privateKey = process.env.TELEBIRR_PRIVATE_KEY || "";
+  if (!privateKey.trim()) {
+    throw new Error(
+      "TELEBIRR_PRIVATE_KEY is missing from environment variables.",
+    );
+  }
+  if (
+    !privateKey.includes("-----BEGIN PRIVATE KEY-----") &&
+    !privateKey.includes("-----BEGIN RSA PRIVATE KEY-----")
+  ) {
+    privateKey = `-----BEGIN PRIVATE KEY-----\n${privateKey}\n-----END PRIVATE KEY-----`;
+  }
+  privateKey = privateKey.replace(/\\n/g, "\n");
+
+  reqObject.sign = signRequestObject(reqObject, privateKey);
+  reqObject.sign_type = "SHA256WithRSA";
+
+  const baseUrl = process.env.TELEBIRR_BASE_URL;
+  const appId = process.env.TELEBIRR_FABRIC_APP_ID;
+
+  const data = await httpsPost(
+    `${baseUrl}/payment/v1/merchant/queryOrder`,
+    reqObject,
+    {
+      "Content-Type": "application/json",
+      "X-APP-Key": appId || "",
+      Authorization: fabricToken,
+    },
+  );
+
+  console.log("[QUERY_ORDER]", data);
+  return data;
+}
+
+/**
+ * Initiate a Mandate (InApp/Subscription) order request.
+ */
+export async function requestCreateMandateOrder(
+  fabricToken: string,
+  title: string,
+  amount: number | string,
+  contractNo: string,
+  merchantOrderId: string = createMerchantOrderId(),
+) {
+  const timestamp = createTimeStamp();
+  const nonce_str = createNonceStr();
+
+  const reqObject: any = {
+    timestamp,
+    nonce_str,
+    method: "payment.preorder",
+    version: "1.0",
+  };
+
+  const biz = {
+    notify_url: process.env.TELEBIRR_NOTIFY_URL,
+    trade_type: "InApp",
+    appid: process.env.TELEBIRR_MERCHANT_APP_ID,
+    merch_code: process.env.TELEBIRR_MERCHANT_CODE,
+    merch_order_id: merchantOrderId,
+    title: title,
+    total_amount: String(amount),
+    trans_currency: "ETB",
+    timeout_express: "120m",
+    payee_identifier: process.env.TELEBIRR_MERCHANT_CODE,
+    payee_identifier_type: "04",
+    payee_type: "5000",
+    mandate_data: {
+      mctContractNo: contractNo,
+      mandateTemplateId: "103001",
+      executeTime: new Date().toISOString().split("T")[0],
+    },
+    redirect_url: process.env.TELEBIRR_REDIRECT_URL,
+  };
+
+  reqObject.biz_content = biz;
+
+  // Format private key correctly
+  let privateKey = process.env.TELEBIRR_PRIVATE_KEY || "";
+  if (!privateKey.trim()) {
+    throw new Error(
+      "TELEBIRR_PRIVATE_KEY is missing from environment variables.",
+    );
+  }
+  if (
+    !privateKey.includes("-----BEGIN PRIVATE KEY-----") &&
+    !privateKey.includes("-----BEGIN RSA PRIVATE KEY-----")
+  ) {
+    privateKey = `-----BEGIN PRIVATE KEY-----\n${privateKey}\n-----END PRIVATE KEY-----`;
+  }
+  privateKey = privateKey.replace(/\\n/g, "\n");
+
+  reqObject.sign = signRequestObject(reqObject, privateKey);
+  reqObject.sign_type = "SHA256WithRSA";
+
+  const baseUrl = process.env.TELEBIRR_BASE_URL;
+  const appId = process.env.TELEBIRR_FABRIC_APP_ID;
+
+  const data = await httpsPost(
+    `${baseUrl}/payment/v1/merchant/preOrder`,
+    reqObject,
+    {
+      "Content-Type": "application/json",
+      "X-APP-Key": appId || "",
+      Authorization: fabricToken,
+    },
+  );
+
+  console.log("[PRE_ORDER_DATA]", data);
+  return data;
+}
+
+/**
+ * Verify the signature of a Telebirr notification callback.
+ * Uses the Telebirr Public Key (if provided in env).
+ */
+export function verifySignature(payload: any): boolean {
+  const { sign, sign_type, ...content } = payload;
+
+  if (!sign) return false;
+
+  // The content to verify is usually the sorted key-value pairs
+  // similar to how we sign, but excluding sign and sign_type.
+  // Note: Telebirr notifications might have nested fields.
+
+  let fields: string[] = [];
+  let fieldMap: Record<string, any> = {};
+
+  for (let key in content) {
+    if (excludeFields.includes(key)) continue;
+    fields.push(key);
+    fieldMap[key] = content[key];
+  }
+
+  // If biz_content is present and participating
+  if (content.biz_content) {
+    for (let key in content.biz_content) {
+      if (excludeFields.includes(key)) continue;
+      fields.push(key);
+      fieldMap[key] = content.biz_content[key];
+    }
+  }
+
+  fields.sort();
+  const signOriginStr = fields.map((k) => `${k}=${fieldMap[k]}`).join("&");
+
+  const publicKey = process.env.TELEBIRR_PUBLIC_KEY;
+  if (!publicKey) {
+    console.warn(
+      "TELEBIRR_PUBLIC_KEY not set. Skipping signature verification (INSECURE).",
+    );
+    return true; // Return true as a fallback if not configured, but log warning
+  }
+
+  let formattedPublicKey = publicKey;
+  if (!formattedPublicKey.includes("-----BEGIN PUBLIC KEY-----")) {
+    formattedPublicKey = `-----BEGIN PUBLIC KEY-----\n${formattedPublicKey}\n-----END PUBLIC KEY-----`;
+  }
+  formattedPublicKey = formattedPublicKey.replace(/\\n/g, "\n");
+
+  try {
+    const verify = crypto.createVerify("SHA256");
+    verify.update(signOriginStr);
+    verify.end();
+
+    return verify.verify(
+      {
+        key: formattedPublicKey,
+        padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
+        saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST,
+      },
+      sign,
+      "base64",
+    );
+  } catch (error) {
+    console.error("Signature verification error:", error);
+    return false;
+  }
 }

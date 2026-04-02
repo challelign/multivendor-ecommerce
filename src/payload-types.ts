@@ -439,6 +439,9 @@ export interface Payment {
     | number
     | boolean
     | null;
+  paymentOrderId?: string | null;
+  transId?: string | null;
+  tradeStatus?: string | null;
   paidAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -738,6 +741,9 @@ export interface PaymentsSelect<T extends boolean = true> {
   checkoutUrl?: T;
   rawRequest?: T;
   rawResponse?: T;
+  paymentOrderId?: T;
+  transId?: T;
+  tradeStatus?: T;
   paidAt?: T;
   updatedAt?: T;
   createdAt?: T;

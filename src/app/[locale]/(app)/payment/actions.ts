@@ -8,8 +8,11 @@ import {
   requestCreateOrder,
   createCheckoutUrl,
   createMerchantOrderId,
+  queryOrder,
+  requestCreateMandateOrder,
 } from "@/lib/payments/telebirr";
 
+// To create Order action
 export async function createTelebirrOrderAction({
   title,
   amount,
@@ -112,6 +115,7 @@ export async function createTelebirrOrderAction({
     });
 
     // Return URL to frontend
+    console.log("Checkout URL:", checkOutUrl);
     return { checkOutUrl };
   } catch (error: any) {
     console.log("[Create Order Action]", error);
@@ -122,3 +126,190 @@ export async function createTelebirrOrderAction({
     return { error: "Internal Server Error" };
   }
 }
+//  To query Order action
+// The Query Order interface can be used to query a payment in the event of an unsuccessful payment notification.
+
+export async function queryTelebirrOrderAction(merchOrderId: string) {
+  try {
+    if (!merchOrderId) {
+      return { error: "merchOrderId is required" };
+    }
+
+    const payload = await getPayload({
+      config: configPromise,
+    });
+
+    const headers = await getHeaders();
+    const { user } = await payload.auth({ headers });
+
+    if (!user) {
+      return { error: "Unauthorized" };
+    }
+
+    const tokenResult = await applyFabricToken();
+    const fabricToken = tokenResult.token;
+
+    if (!fabricToken) {
+      return { error: "Failed to get Telebirr token" };
+    }
+
+    const result = await queryOrder(merchOrderId, fabricToken);
+
+    if (result.result !== "SUCCESS") {
+      return { error: "Query failed", details: result.msg };
+    }
+
+    const bizContent = result.biz_content;
+
+    const {
+      order_status,
+      payment_order_id,
+      trans_id,
+      trade_status,
+      merch_order_id,
+    } = bizContent;
+
+    // Find and update the payment record
+    const paymentRecords = await payload.find({
+      collection: "payments",
+      where: {
+        merchOrderId: {
+          equals: merchOrderId,
+        },
+      },
+    });
+
+    if (paymentRecords.docs.length === 0) {
+      return { error: "Order not found in database" };
+    }
+
+    const payment = paymentRecords.docs[0];
+    if (!payment) {
+      return { error: "Order documentation not found" };
+    }
+    let newStatus: any = payment.status || "initiated";
+
+    // Standardized status mapping
+    switch (order_status) {
+      case "PAY_SUCCESS":
+        newStatus = "success";
+        break;
+      case "PAY_FAILED":
+      case "ORDER_CLOSED":
+        newStatus = "failed";
+        break;
+      case "WAIT_PAY":
+      case "PAYING":
+        newStatus = "pending";
+        break;
+    }
+
+    await payload.update({
+      collection: "payments",
+      id: payment.id,
+      data: {
+        status: newStatus,
+        merchOrderId: merch_order_id,
+        paymentOrderId: payment_order_id,
+        transId: trans_id,
+        tradeStatus: trade_status || order_status,
+        rawResponse: result as any, // Update with latest query response
+      },
+    });
+
+    return {
+      status: newStatus,
+      bizContent,
+    };
+  } catch (error: any) {
+    console.error("Query Order Action Error:", error);
+    return { error: "Internal Server Error" };
+  }
+}
+
+// export async function createMandateOrderAction({
+//   title,
+//   amount,
+//   productId,
+//   contractNo,
+// }: {
+//   title: string;
+//   amount: number;
+//   productId: string;
+//   contractNo: string;
+// }) {
+//   try {
+//     if (!title || !amount || !productId || !contractNo) {
+//       return { error: "Missing required parameters" };
+//     }
+
+//     const payload = await getPayload({
+//       config: configPromise,
+//     });
+
+//     const headers = await getHeaders();
+//     const { user } = await payload.auth({ headers });
+
+//     if (!user) {
+//       return { error: "Unauthorized" };
+//     }
+
+//     const applyFabricTokenResult = await applyFabricToken();
+//     const fabricToken = applyFabricTokenResult.token;
+
+//     if (!fabricToken) {
+//       return { error: "Failed to get Telebirr token" };
+//     }
+
+//     const merchOrderId = createMerchantOrderId();
+//     const sanitizedTitle = title
+//       .replace(/[~`!#$%^*()\-+=|/<>?;:"\[\]{}\\&]/g, " ")
+//       .substring(0, 255);
+
+//     const result = await requestCreateMandateOrder(
+//       fabricToken,
+//       sanitizedTitle,
+//       amount,
+//       contractNo,
+//       merchOrderId,
+//     );
+
+//     if (!result || !result.biz_content?.prepay_id) {
+//       console.error("Failed to create mandate order:", result);
+//       return { error: "Failed to create mandate order" };
+//     }
+
+//     const prepayId = result.biz_content.prepay_id;
+//     const checkoutUrl = createCheckoutUrl(prepayId);
+
+//     // Create payment log in Payload
+//     await payload.create({
+//       collection: "payments",
+//       data: {
+//         merchOrderId: merchOrderId,
+//         orderRequestId: productId,
+//         prepayId,
+//         checkoutUrl,
+//         rawRequest: {
+//           title: sanitizedTitle,
+//           amount,
+//           productId,
+//           contractNo,
+//         } as any,
+//         rawResponse: result as any,
+//         amount: Number(amount),
+//         product: productId,
+//         user: user.id,
+//         status: "initiated",
+//         paymentMethod: "telebirr",
+//         transactionId: result.biz_content.merch_order_id || merchOrderId,
+//         currency: "ETB",
+//       },
+//     });
+
+//     return { checkoutUrl };
+//   } catch (error: any) {
+//     console.error("Mandate Order Action Error:", error);
+//     return { error: "Internal Server Error" };
+//   }
+// }

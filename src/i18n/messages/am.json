@@ -129,6 +129,16 @@
     "freePlanNoPayment": "ይህ ምርት በነፃ እቅድ ላይ ያለ ስለሆነ ክፍያ አያስፈልገውም።",
     "processing": "ክፍያ በመፈፀም ላይ",
     "methodNotImplemented": "ይህ የክፍያ አማራጭ ገና አልተካተተም።",
-    "pleaseLogin": "ለመቀጠል እባክዎን ይግቡ"
+    "pleaseLogin": "ለመቀጠል እባክዎን ይግቡ",
+    "checkingStatus": "የክፍያ ሁኔታ በመረጋገጥ ላይ...",
+    "paymentSuccess": "ክፍያ ተጠናቅቋል",
+    "paymentFailed": "ክፍያ አልተሳካም/አልተረጋገጠም",
+    "paymentPending": "ክፍያው በመጠባበቅ ላይ ነው",
+    "successMessage": "ክፍያዎ በተሳካ ሁኔታ ተጠናቅቋል። ምርትዎ አሁን ይታያል።",
+    "failedMessage": "ክፍያዎን ማረጋገጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ ወይም የእገዛ ማእከልን ያነጋግሩ።",
+    "pendingMessage": "ከቴሌቢር ማረጋገጫ በመጠባበቅ ላይ ነን። ክፍያ ፈጽመው ከሆነ እባክዎ 'ሁኔታን አድስ' የሚለውን ይጫኑ።",
+    "continueToProduct": "ወደ ምርቱ ሂድ",
+    "refreshStatus": "ሁኔታን አድስ",
+    "tryDifferentMethod": "እንደገና ሞክር / በሌላ መንገድ"
   }
 }

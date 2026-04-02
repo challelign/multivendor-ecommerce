@@ -33,7 +33,7 @@ const checkOutUrl= createCheckoutUrl(prepayId);
     merch_order_id,
     title,
     amount,
-    order_request_id,
+    order_request_id, //orderId
     prepay_id: prepayId,
     checkout_url: checkOutUrl,
     status: "PENDING",

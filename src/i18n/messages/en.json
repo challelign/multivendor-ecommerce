@@ -128,6 +128,16 @@
     "freePlanNoPayment": "This product is on a Free Plan and does not require payment.",
     "processing": "Processing payment...",
     "methodNotImplemented": "This payment method is not yet implemented.",
-    "pleaseLogin": "Please login to proceed with payment"
+    "pleaseLogin": "Please login to proceed with payment",
+    "checkingStatus": "Checking Payment Status...",
+    "paymentSuccess": "Payment Successful",
+    "paymentFailed": "Payment Verification Failed",
+    "paymentPending": "Payment Still Pending",
+    "successMessage": "Your payment has been processed successfully. Your listing is now active.",
+    "failedMessage": "We couldn't verify your payment with Telebirr. Please check your account or try refreshing.",
+    "pendingMessage": "We are still waiting for confirmation. If you have already paid, please click Refresh.",
+    "continueToProduct": "Continue to Product",
+    "refreshStatus": "Refresh Status",
+    "tryDifferentMethod": "Try Again / Different Method"
   }
 }
