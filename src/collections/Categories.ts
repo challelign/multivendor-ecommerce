@@ -1,10 +1,18 @@
+import { isSuperAdmin } from "@/lib/access";
 import type { CollectionConfig } from "payload";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
+  access: {
+    read: () => true,
+    create: ({ req }) => isSuperAdmin(req.user),
+    update: ({ req }) => isSuperAdmin(req.user),
+    delete: ({ req }) => isSuperAdmin(req.user),
+  },
 
   admin: {
     useAsTitle: "name",
+    hidden: ({ user }) => !isSuperAdmin(user),
   },
   labels: {
     singular: {
@@ -20,18 +28,24 @@ export const Categories: CollectionConfig = {
     beforeChange: [
       async ({ data, req }) => {
         if (data.parent) {
-          const parentId = typeof data.parent === "string" ? data.parent : data.parent.id;
-          const parentDoc = await req.payload.findByID({ collection: "categories", id: parentId });
+          const parentId =
+            typeof data.parent === "string" ? data.parent : data.parent.id;
+          const parentDoc = await req.payload.findByID({
+            collection: "categories",
+            id: parentId,
+          });
           if (parentDoc.parent) {
-            throw new Error("Categories can only be nested one level deep (Parent -> Subcategory).");
+            throw new Error(
+              "Categories can only be nested one level deep (Parent -> Subcategory).",
+            );
           }
           data.path = `${parentDoc.slug}/${data.slug}`;
         } else {
           data.path = data.slug;
         }
         return data;
-      }
-    ]
+      },
+    ],
   },
   fields: [
     {
@@ -61,7 +75,8 @@ export const Categories: CollectionConfig = {
       admin: {
         readOnly: true,
         position: "sidebar",
-        description: "Auto-generated hierarchical path (e.g., electronics/laptops)",
+        description:
+          "Auto-generated hierarchical path (e.g., electronics/laptops)",
       },
     },
     {

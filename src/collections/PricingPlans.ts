@@ -1,3 +1,4 @@
+import { isSuperAdmin } from "@/lib/access";
 import type { CollectionConfig } from "payload";
 
 // 5 days  → 10 ETB
@@ -7,7 +8,15 @@ import type { CollectionConfig } from "payload";
 
 export const PricingPlans: CollectionConfig = {
   slug: "pricing-plans",
+  access: {
+    read: () => true,
+    create: ({ req }) => isSuperAdmin(req.user),
+    update: ({ req }) => isSuperAdmin(req.user),
+    delete: ({ req }) => isSuperAdmin(req.user),
+  },
+
   admin: {
+    hidden: ({ user }) => !isSuperAdmin(user),
     useAsTitle: "name",
     defaultColumns: ["name", "durationDays", "price", "isActive"],
   },

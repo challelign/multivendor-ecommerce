@@ -1,9 +1,18 @@
 import type { CollectionConfig } from "payload";
 import { onPaymentUpdate } from "../hooks/onPaymentUpdate";
+import { isSuperAdmin } from "@/lib/access";
 
 export const Payments: CollectionConfig = {
   slug: "payments",
+  access: {
+    read: () => true,
+    create: ({ req }) => isSuperAdmin(req.user),
+    update: ({ req }) => isSuperAdmin(req.user),
+    delete: ({ req }) => isSuperAdmin(req.user),
+  },
+
   admin: {
+    hidden: ({ user }) => !isSuperAdmin(user),
     useAsTitle: "transactionId",
     defaultColumns: ["transactionId", "amount", "status", "paymentMethod"],
   },

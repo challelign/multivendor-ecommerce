@@ -1,7 +1,13 @@
+import { isSuperAdmin } from "@/lib/access";
 import { CollectionConfig } from "payload";
 
 export const Tenants: CollectionConfig = {
   slug: "tenants",
+  access: {
+    read: () => true,
+    create: ({ req }) => isSuperAdmin(req.user),
+    delete: ({ req }) => isSuperAdmin(req.user),
+  },
 
   admin: {
     useAsTitle: "slug",
@@ -40,7 +46,9 @@ export const Tenants: CollectionConfig = {
       index: true,
       required: true,
       unique: true,
-
+      access: {
+        update: ({ req }) => isSuperAdmin(req.user),
+      },
       admin: {
         description:
           "This is the subdomain for the store (e.g. [slug].hulubedej.com)",
@@ -55,7 +63,9 @@ export const Tenants: CollectionConfig = {
       name: "stripeAccountId",
       type: "text",
       required: true,
-
+      access: {
+        update: ({ req }) => isSuperAdmin(req.user),
+      },
       admin: {
         description: "Stripe Account ID associated with your product store",
       },
@@ -64,6 +74,9 @@ export const Tenants: CollectionConfig = {
       name: "stripeDetailsSubmitted",
       type: "checkbox",
 
+      access: {
+        update: ({ req }) => isSuperAdmin(req.user),
+      },
       admin: {
         readOnly: true,
         description:
@@ -73,6 +86,9 @@ export const Tenants: CollectionConfig = {
     {
       name: "themeColor",
       type: "text",
+      access: {
+        update: ({ req }) => isSuperAdmin(req.user),
+      },
       admin: {
         description: "Primary brand color (Hex Code) for this store's theme.",
       },

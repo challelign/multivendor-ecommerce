@@ -2,12 +2,30 @@ import type { CollectionConfig } from "payload";
 import { validateProductAttributes } from "../hooks/validateProductAttributes";
 import { onProductCreate } from "../hooks/onProductCreate";
 import { autoGenerateMediaAlt } from "../hooks/autoGenerateMediaAlt";
-import { isUnpaid } from "../access/isUnpaid";
+import { isSuperAdmin, isUnpaid } from "@/lib/access";
+import { Tenant, User } from "@/payload-types";
 
 export const Products: CollectionConfig = {
   slug: "products",
+  access: {
+    read: () => true,
+    create: ({ req }) => {
+      if (isSuperAdmin(req.user)) {
+        return true;
+      }
+      const tenant = req.user?.tenants?.[0]?.tenant as Tenant;
+      const user = req.user as User;
+      if (!tenant) {
+        return false;
+      }
+      return Boolean(user?._verified); // The user must be verified to create a product
+    },
+    delete: ({ req }) => isSuperAdmin(req.user),
+  },
   admin: {
     useAsTitle: "name",
+    description: "You must verify your account before creating products",
+
     defaultColumns: [
       "name",
       "price",
@@ -120,6 +138,8 @@ export const Products: CollectionConfig = {
                   index: true,
                   admin: {
                     width: "50%",
+                    allowEdit: false,
+                    allowCreate: false,
                     components: {
                       Label: "@/components/admin/LocalizedLabel#default",
                     },
@@ -143,6 +163,8 @@ export const Products: CollectionConfig = {
                   // required: true,
                   admin: {
                     width: "50%",
+                    allowEdit: false,
+                    allowCreate: false,
                     condition: (data) => Boolean(data?.category),
                     components: {
                       Label: "@/components/admin/LocalizedLabel#default",
@@ -279,7 +301,7 @@ export const Products: CollectionConfig = {
                     "1-day",
                     "no-refunds",
                   ],
-                  defaultValue: "30-day",
+                  defaultValue: "no-refunds",
                   admin: {
                     width: "50%",
                     components: {
@@ -305,6 +327,8 @@ export const Products: CollectionConfig = {
                   index: true,
                   admin: {
                     width: "50%",
+                    allowEdit: false,
+                    allowCreate: false,
                     components: {
                       Label: "@/components/admin/LocalizedLabel#default",
                     },
@@ -327,6 +351,8 @@ export const Products: CollectionConfig = {
                   // required: true,
                   admin: {
                     width: "50%",
+                    allowEdit: false,
+                    allowCreate: false,
                     condition: (data) => Boolean(data?.location),
                     description: {
                       en: "Select city based on location",
@@ -369,6 +395,8 @@ export const Products: CollectionConfig = {
               required: true,
               hasMany: true,
               admin: {
+                allowEdit: false,
+                allowCreate: false,
                 components: {
                   Label: "@/components/admin/LocalizedLabel#default",
                 },

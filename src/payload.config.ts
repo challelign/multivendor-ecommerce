@@ -20,6 +20,7 @@ import { payloadCloudPlugin } from "@payloadcms/payload-cloud";
 import { multiTenantPlugin } from "@payloadcms/plugin-multi-tenant";
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
 import type { Config } from "./payload-types";
+import { isSuperAdmin } from "./lib/access";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -155,10 +156,9 @@ export default buildConfig({
         products: {},
       },
       tenantsArrayField: {
-        includeDefaultField: true,
+        includeDefaultField: false,
       },
-      userHasAccessToAllTenants: (user) =>
-        Boolean(user?.roles?.includes("super-admin")),
+      userHasAccessToAllTenants: (user) => isSuperAdmin(user),
     }),
   ],
 });
