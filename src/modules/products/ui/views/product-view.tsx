@@ -11,6 +11,8 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { ImageCarosel } from "../components/image-carosel";
+import { RecommendedProducts } from "../components/recommended-products";
+import { ChatBox } from "@/modules/chat/ui/components/chat-box";
 
 interface ProductViewProps {
   productId: string;
@@ -110,6 +112,11 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
                     {isCopied ? <CheckIcon /> : <LinkIcon />}
                   </Button>
                 </div>
+                <ChatBox
+                  productId={productId}
+                  sellerId={(data as any).sellerId}
+                  sellerName={data.tenant.name}
+                />
                 <p className="text-center font-medium">
                   {data.refundPolicy === "no-refunds"
                     ? "No refunds"
@@ -139,6 +146,26 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
               </div>
             </div>
           </div>
+        </div>
+        <div className="px-6 py-4 flex ">
+          <RecommendedProducts
+            productId={productId}
+            categoryId={
+              typeof data.category === "string"
+                ? data.category
+                : (data.category as any).id
+            }
+            categoryName={
+              typeof data.category === "object"
+                ? (data.category as any).name
+                : undefined
+            }
+            categorySlug={
+              typeof data.category === "object"
+                ? (data.category as any).slug
+                : undefined
+            }
+          />
         </div>
       </div>
     </div>

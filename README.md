@@ -61,3 +61,18 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 pnpm run generate:types
+
+# Step to create ably account and token
+
+1. Install the Ably Chat SDK, this will also install the Ably Pub/Sub SDK as a dependency:
+   pnpm install @ably/chat ably
+
+Install the Ably CLI:
+pnpm install -g @ably/cli
+
+2. Run the following to log in to your Ably account and set the default app and API key:
+   ably login
+
+token
+
+eyJ0eXAiOiJKV1QiLCJ2ZXJzaW9uIjoxLCJhbGciOiJIUzI1NiJ9.eyJqdGkiOiI1Y2U2YzQ0Yi04Y2Y5LTQ4ODAtYjcyZC1jMGYwMDkxMmNmNGYiLCJpc3MiOiJhYmx5LmNvbSIsImlhdCI6MTc3NTM5Mzg2OSwic3ViIjo5NjU2N30.lNPco_kpwm21m0F6W8VygnVF_SmK0Gn_b-dMXzVjcto

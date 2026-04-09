@@ -19,10 +19,33 @@ export const productsRouter = createTRPCRouter({
         depth: 2, // Load the "product.image" and "product.tenant" and "product.tenant.image"
         locale: ctx.locale as any,
       });
+
+      // Find the first user associated with this tenant to act as the "seller"
+      let sellerId = "";
+      const tenantId = product.tenant
+        ? typeof product.tenant === "string"
+          ? product.tenant
+          : product.tenant.id
+        : null;
+
+      if (tenantId) {
+        const sellers = await ctx.db.find({
+          collection: "users",
+          where: {
+            "tenants.tenant": {
+              equals: tenantId,
+            },
+          },
+          limit: 1,
+        });
+        sellerId = sellers.docs[0]?.id || "";
+      }
+
       return {
         ...product,
         image: product.image as Media | null,
         tenant: product.tenant as Tenant & { image: Media | null },
+        sellerId,
       };
     }),
 
@@ -159,38 +182,52 @@ export const productsRouter = createTRPCRouter({
 
       // for search
       if (input.search) {
-        where.or = [
-          {
-            name: {
-              like: input.search,
-            },
-          },
-          {
-            "name.en": {
-              like: input.search,
-            },
-          },
-          {
-            "name.am": {
-              like: input.search,
-            },
-          },
-          {
-            description: {
-              like: input.search,
-            },
-          },
-          {
-            "description.en": {
-              like: input.search,
-            },
-          },
-          {
-            "description.am": {
-              like: input.search,
-            },
-          },
-        ];
+        const keywords = input.search
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((k) => k.trim());
+        if (keywords.length > 0) {
+          where.and = [
+            ...(Array.isArray(where.and) ? where.and : []),
+            ...keywords.map(
+              (keyword) =>
+                ({
+                  or: [
+                    {
+                      name: {
+                        like: keyword,
+                      },
+                    },
+                    {
+                      "name.en": {
+                        like: keyword,
+                      },
+                    },
+                    {
+                      "name.am": {
+                        like: keyword,
+                      },
+                    },
+                    {
+                      description: {
+                        like: keyword,
+                      },
+                    },
+                    {
+                      "description.en": {
+                        like: keyword,
+                      },
+                    },
+                    {
+                      "description.am": {
+                        like: keyword,
+                      },
+                    },
+                  ],
+                }) as any,
+            ),
+          ];
+        }
       }
 
       // for tags filter
@@ -243,16 +280,16 @@ export const productsRouter = createTRPCRouter({
         };
       }
 
-      // ---start Visibility & Expiry Filtering ---
-      const now = new Date().toISOString();
+      // // ---start Visibility & Expiry Filtering ---
+      // const now = new Date().toISOString();
 
-      // 1. Expiry check: Must have an expiryDate and it must be in the future
+      // // 1. Expiry check: Must have an expiryDate and it must be in the future
       // where.expiryDate = {
       //   greater_than_equal: now,
       // };
 
-      // 2. Payment/Free Plan check:
-      // Plan must be Free (price == 0) OR Payment must be Success
+      // // 2. Payment/Free Plan check:
+      // // Plan must be Free (price == 0) OR Payment must be Success
       // where.and = [
       //   ...(where.and || []),
       //   {
@@ -270,7 +307,7 @@ export const productsRouter = createTRPCRouter({
       //     ],
       //   },
       // ];
-      //end ------------------------------------
+      // //end ------------------------------------
 
       const data = await ctx.db.find({
         collection: "products",
@@ -295,5 +332,74 @@ export const productsRouter = createTRPCRouter({
           city: doc.city as Location | null,
         })),
       };
+    }),
+
+  getRecommended: baseProcedure
+    .input(
+      z.object({
+        productId: z.string(),
+        categoryId: z.string().optional(),
+        limit: z.number().default(4), // if not RECOMMENDED_FILTER_LIMIT not set
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const where: Where = {
+        id: {
+          not_equals: input.productId,
+        },
+      };
+
+      if (input.categoryId) {
+        where.category = {
+          equals: input.categoryId,
+        };
+      }
+
+      // // ---start Visibility & Expiry Filtering ---
+      // const now = new Date().toISOString();
+
+      // // 1. Expiry check: Must have an expiryDate and it must be in the future
+      // where.expiryDate = {
+      //   greater_than_equal: now,
+      // };
+
+      // // 2. Payment/Free Plan check:
+      // // Plan must be Free (price == 0) OR Payment must be Success
+      // where.and = [
+      //   ...(where.and || []),
+      //   {
+      //     or: [
+      //       {
+      //         "pricingPlan.price": {
+      //           equals: 0,
+      //         },
+      //       },
+      //       {
+      //         "payment.status": {
+      //           equals: "success",
+      //         },
+      //       },
+      //     ],
+      //   },
+      // ];
+      // //end ------------------------------------
+
+      const data = await ctx.db.find({
+        collection: "products",
+        where,
+        limit: input.limit,
+        depth: 1,
+        sort: "-createdAt",
+        locale: ctx.locale as any,
+      });
+
+      return data.docs.map((doc) => ({
+        ...doc,
+        image: doc.image as Media[] | null,
+        tenant: doc.tenant as Tenant & { image: Media | null },
+        subcategory: doc.subcategory as Category | null,
+        location: doc.location as Location | null,
+        city: doc.city as Location | null,
+      }));
     }),
 });

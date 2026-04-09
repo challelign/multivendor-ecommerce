@@ -16,6 +16,9 @@ import { Attributes } from "./collections/Attributes";
 import { Locations } from "./collections/Locations";
 import { PricingPlans } from "./collections/PricingPlans";
 import { Payments } from "./collections/Payments";
+import { Reviews } from "./collections/Reviews";
+import { Conversations } from "./collections/Conversations";
+import { Messages } from "./collections/Messages";
 import { payloadCloudPlugin } from "@payloadcms/payload-cloud";
 import { multiTenantPlugin } from "@payloadcms/plugin-multi-tenant";
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
@@ -125,6 +128,9 @@ export default buildConfig({
     Locations,
     PricingPlans,
     Payments,
+    Reviews,
+    Conversations,
+    Messages,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
@@ -154,6 +160,10 @@ export default buildConfig({
     multiTenantPlugin<Config>({
       collections: {
         products: {},
+        reviews: {},
+        conversations: {},
+        messages: {},
+        media: {},
       },
       tenantsArrayField: {
         includeDefaultField: false,

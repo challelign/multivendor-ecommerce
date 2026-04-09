@@ -2,7 +2,7 @@ import { createTRPCRouter, baseProcedure } from "@/trpc/init";
 import { TRPCError } from "@trpc/server";
 import { headers as getHeaders } from "next/headers";
 import { loginSchema, registerSchema } from "../schemas";
-import { generateAuthCookie } from "../utils";
+import { clearAuthCookie, generateAuthCookie } from "../utils";
 import { z } from "zod";
 import { User } from "@/payload-types";
 import { checkEmailConnectivity } from "@/lib/email-check";
@@ -570,4 +570,12 @@ export const authRouter = createTRPCRouter({
 
       return { success: true };
     }),
+  logout: baseProcedure.mutation(async ({ ctx }) => {
+    // Clear the authentication cookie
+    await clearAuthCookie({
+      prefix: ctx.db.config.cookiePrefix,
+    });
+
+    return { success: true };
+  }),
 });

@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import LocaleSwitcher from "@/components/locale-switcher";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogIn, UserPlus, Menu } from "lucide-react";
+import { Button } from "@payloadcms/ui";
 
 interface NavbarItem {
   href: string;
@@ -24,9 +25,19 @@ interface Props {
   items: NavbarItem[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  isAuthenticated?: boolean;
+  onLogout?: () => void;
+  isLoggingOut?: boolean;
 }
 
-const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
+const NavbarSidebar = ({
+  items,
+  open,
+  onOpenChange,
+  isAuthenticated = false,
+  onLogout,
+  isLoggingOut = false,
+}: Props) => {
   const pathname = usePathname();
   const t = useTranslations("Navigation");
 
@@ -39,7 +50,7 @@ const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
         <SheetHeader className="p-6 border-b bg-neutral-50/50">
           <SheetTitle className="flex items-center gap-2 text-xl font-bold">
             <Menu className="size-5 text-primary" />
-            {t("home")} Menu
+            {t("home")}
           </SheetTitle>
         </SheetHeader>
 
@@ -70,7 +81,7 @@ const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
                 ))}
             </AnimatePresence>
           </div>
-
+          {/* 
           <div className="mt-4 pt-4 border-t px-4 flex flex-col gap-1">
             <Link
               onClick={() => onOpenChange(false)}
@@ -89,15 +100,59 @@ const NavbarSidebar = ({ items, open, onOpenChange }: Props) => {
               <UserPlus className="size-5" />
               {t("startSelling")}
             </Link>
+          </div> */}
+          <div className="border-t">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/admin"
+                  className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center
+                      text-base font-medium"
+                  onClick={() => onOpenChange(false)}
+                >
+                  {t("dashboard")}
+                </Link>
+                <Button
+                  onClick={() => {
+                    onLogout?.();
+                    onOpenChange(false);
+                  }}
+                  disabled={isLoggingOut}
+                  className="w-full text-left p-4 hover:bg-red-500 hover:text-white flex items-center
+                      text-base font-medium bg-transparent text-black border-0 rounded-none justify-start"
+                >
+                  {isLoggingOut ? "Logging out..." : "Logout"}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center
+                      text-base font-medium"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/sign-up"
+                  className="w-full text-left p-4 hover:bg-black hover:text-white flex items-center
+                      text-base font-medium"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Start selling
+                </Link>
+              </>
+            )}
           </div>
         </ScrollArea>
 
-        <div className="p-6 border-t bg-neutral-50/50 mt-auto">
+        {/* <div className="p-6 border-t bg-neutral-50/50 mt-auto">
           <p className="text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-3">
             Language
           </p>
           <LocaleSwitcher />
-        </div>
+        </div> */}
       </SheetContent>
     </Sheet>
   );

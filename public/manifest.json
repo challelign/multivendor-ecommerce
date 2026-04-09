@@ -1,0 +1,16 @@
+{
+  "name": "hulubedej - Multivendor Marketplace",
+  "short_name": "hulubedej",
+  "description": "Premium multi-vendor ecommerce platform for Ethiopia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}

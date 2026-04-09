@@ -1,4 +1,5 @@
 import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { default as default_5c3a25183f859b1b817f4af752e311d1 } from '@/components/admin/LocalizedLabel'
 import { default as default_da609fc9c6e098d45b296b1ca582c540 } from '@/components/admin/LocalizedDescription'
 import { default as default_03140425e9e42356bf26b2c22ffcf4db } from '@/components/admin/JSONAttributesCell'
@@ -7,7 +8,6 @@ import { default as default_9e56af00de6a9242942ecbb2c9289dc9 } from '@/component
 import { default as default_789a3fd692fa99d2fd5b71c38da626b7 } from '@/components/admin/PriceDisplay'
 import { default as default_19a227d8a37b22ef6df9af82ae002291 } from '@/components/admin/PaymentStatusCell'
 import { default as default_892867a9f23139ad45df99ed50e67674 } from '@/components/admin/PaymentRedirect'
-import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { HeaderBanner as HeaderBanner_8776efa982eba9fd3754cf1d4f7d5cc8 } from '../../../components/admin/header.tsx'
 import { Logout as Logout_0fa6746e99c9ba105fc342df0a1f24b7 } from '@/components/admin/logout.tsx'
@@ -21,6 +21,7 @@ import { CollectionCards as CollectionCards_ab83ff7e88da8d3530831f296ec4756a } f
 
 export const importMap = {
   "@payloadcms/plugin-multi-tenant/client#TenantField": TenantField_1d0591e3cf4f332c83a86da13a0de59a,
+  "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
   "@/components/admin/LocalizedLabel#default": default_5c3a25183f859b1b817f4af752e311d1,
   "@/components/admin/LocalizedDescription#default": default_da609fc9c6e098d45b296b1ca582c540,
   "@/components/admin/JSONAttributesCell#default": default_03140425e9e42356bf26b2c22ffcf4db,
@@ -29,7 +30,6 @@ export const importMap = {
   "@/components/admin/PriceDisplay#default": default_789a3fd692fa99d2fd5b71c38da626b7,
   "@/components/admin/PaymentStatusCell#default": default_19a227d8a37b22ef6df9af82ae002291,
   "@/components/admin/PaymentRedirect#default": default_892867a9f23139ad45df99ed50e67674,
-  "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
   "/components/admin/header.tsx#HeaderBanner": HeaderBanner_8776efa982eba9fd3754cf1d4f7d5cc8,
   "@/components/admin/logout.tsx#Logout": Logout_0fa6746e99c9ba105fc342df0a1f24b7,

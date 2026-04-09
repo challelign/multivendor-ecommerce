@@ -8,6 +8,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { locales } from "@/i18n/navigation";
+import { AblyChatProvider } from "@/providers/ably-provider";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -51,8 +52,10 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages} locale={locale}>
           <NuqsAdapter>
             <TRPCReactProvider>
-              {children}
-              <Toaster />
+              <AblyChatProvider>
+                {children}
+                <Toaster />
+              </AblyChatProvider>
             </TRPCReactProvider>
           </NuqsAdapter>
         </NextIntlClientProvider>
