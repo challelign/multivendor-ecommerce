@@ -3,7 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "next-intl";
-import { ChangeEvent } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 
 interface PriceFiltersProps {
   minPrice?: string | null;
@@ -42,16 +42,42 @@ export const PriceFilters = ({
   onMaxPriceChange,
 }: PriceFiltersProps) => {
   const t = useTranslations("Common");
+  
+  const [localMin, setLocalMin] = useState(minPrice || "");
+  const [localMax, setLocalMax] = useState(maxPrice || "");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localMin !== minPrice) {
+        onMinPriceChange(localMin);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [localMin, minPrice, onMinPriceChange]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localMax !== maxPrice) {
+        onMaxPriceChange(localMax);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [localMax, maxPrice, onMaxPriceChange]);
+
+  // Update local state when props change (e.g. on clear)
+  useEffect(() => {
+    setLocalMin(minPrice || "");
+    setLocalMax(maxPrice || "");
+  }, [minPrice, maxPrice]);
+
   const handleMinPriceChange = (e: ChangeEvent<HTMLInputElement>) => {
-    // Get the raw input value and extract only numeric values
     const numericValue = e.target.value.replace(/[^0-9.]/g, "");
-    onMinPriceChange(numericValue);
+    setLocalMin(numericValue);
   };
 
   const handleMaxPriceChange = (e: ChangeEvent<HTMLInputElement>) => {
-    // Get the raw input value and extract only numeric values
     const numericValue = e.target.value.replace(/[^0-9.]/g, "");
-    onMaxPriceChange(numericValue);
+    setLocalMax(numericValue);
   };
 
   return (
@@ -63,7 +89,7 @@ export const PriceFilters = ({
         <Input
           type="text"
           placeholder={`0 ${t("etb")}`}
-          value={minPrice ? formatAsCurrency(minPrice) : ""}
+          value={localMin ? formatAsCurrency(localMin) : ""}
           onChange={handleMinPriceChange}
           className="border rounded p-2"
         />
@@ -75,7 +101,7 @@ export const PriceFilters = ({
         <Input
           type="text"
           placeholder="∞"
-          value={maxPrice ? formatAsCurrency(maxPrice) : ""}
+          value={localMax ? formatAsCurrency(localMax) : ""}
           onChange={handleMaxPriceChange}
           className="border rounded p-2"
         />

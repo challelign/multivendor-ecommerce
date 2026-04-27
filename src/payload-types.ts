@@ -80,6 +80,7 @@ export interface Config {
     reviews: Review;
     conversations: Conversation;
     messages: Message;
+    'search-logs': SearchLog;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -107,6 +108,7 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     conversations: ConversationsSelect<false> | ConversationsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
+    'search-logs': SearchLogsSelect<false> | SearchLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -128,22 +130,34 @@ export interface Config {
   };
 }
 export interface UserAuthOperations {
-  forgotPassword: {
-    email: string;
-    password: string;
-  };
-  login: {
-    email: string;
-    password: string;
-  };
+  forgotPassword:
+    | {
+        email: string;
+      }
+    | {
+        username: string;
+      };
+  login:
+    | {
+        email: string;
+        password: string;
+      }
+    | {
+        password: string;
+        username: string;
+      };
   registerFirstUser: {
-    email: string;
     password: string;
+    username: string;
+    email?: string;
   };
-  unlock: {
-    email: string;
-    password: string;
-  };
+  unlock:
+    | {
+        email: string;
+      }
+    | {
+        username: string;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -151,8 +165,18 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
-  username: string;
   roles?: ('super-admin' | 'user')[] | null;
+  /**
+   * Higher levels grant more visibility and trust badges
+   */
+  verificationLevel?: ('bronze' | 'silver' | 'gold') | null;
+  phoneNumber?: string | null;
+  phoneVerified?: boolean | null;
+  /**
+   * Upload National ID or Passport for Gold verification
+   */
+  idDocumentImage?: (string | null) | Media;
+  idVerified?: boolean | null;
   tenants?:
     | {
         tenant: string | Tenant;
@@ -162,6 +186,7 @@ export interface User {
   updatedAt: string;
   createdAt: string;
   email: string;
+  username: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
   salt?: string | null;
@@ -178,6 +203,26 @@ export interface User {
       }[]
     | null;
   password?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  tenant?: (string | null) | Tenant;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -206,28 +251,9 @@ export interface Tenant {
    * Primary brand color (Hex Code) for this store's theme.
    */
   themeColor?: string | null;
+  owner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  tenant?: (string | null) | Tenant;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -342,13 +368,31 @@ export interface Product {
    * The payment associated with this product listing
    */
   payment?: (string | null) | Payment;
+  condition?: ('new' | 'used') | null;
   status?: ('draft' | 'active' | 'expired') | null;
   isFeatured?: boolean | null;
   views?: number | null;
+  chatClicks?: number | null;
   /**
    * The date when this listing expires, this date will automaticaly set based on the pricing plan and payment status
    */
   expiryDate?: string | null;
+  searchText?: string | null;
+  upsellEmailSent?: boolean | null;
+  expiryEmailSent?: boolean | null;
+  searchKeywords?:
+    | {
+        keyword?: string | null;
+        weight?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  attributesFlattened?:
+    | {
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -408,6 +452,10 @@ export interface PricingPlan {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Higher levels appear first in search results (0 = neutral)
+   */
+  boostLevel?: number | null;
   isActive?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -507,6 +555,19 @@ export interface Message {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-logs".
+ */
+export interface SearchLog {
+  id: string;
+  query: string;
+  resultCount: number;
+  tenant?: (string | null) | Tenant;
+  user?: (string | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -580,6 +641,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'messages';
         value: string | Message;
+      } | null)
+    | ({
+        relationTo: 'search-logs';
+        value: string | SearchLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -628,8 +693,12 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  username?: T;
   roles?: T;
+  verificationLevel?: T;
+  phoneNumber?: T;
+  phoneVerified?: T;
+  idDocumentImage?: T;
+  idVerified?: T;
   tenants?:
     | T
     | {
@@ -639,6 +708,7 @@ export interface UsersSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   email?: T;
+  username?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
   salt?: T;
@@ -732,10 +802,28 @@ export interface ProductsSelect<T extends boolean = true> {
   tags?: T;
   pricingPlan?: T;
   payment?: T;
+  condition?: T;
   status?: T;
   isFeatured?: T;
   views?: T;
+  chatClicks?: T;
   expiryDate?: T;
+  searchText?: T;
+  upsellEmailSent?: T;
+  expiryEmailSent?: T;
+  searchKeywords?:
+    | T
+    | {
+        keyword?: T;
+        weight?: T;
+        id?: T;
+      };
+  attributesFlattened?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -760,6 +848,7 @@ export interface TenantsSelect<T extends boolean = true> {
   stripeAccountId?: T;
   stripeDetailsSubmitted?: T;
   themeColor?: T;
+  owner?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -790,6 +879,7 @@ export interface PricingPlansSelect<T extends boolean = true> {
         feature?: T;
         id?: T;
       };
+  boostLevel?: T;
   isActive?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -858,6 +948,18 @@ export interface MessagesSelect<T extends boolean = true> {
   receiver?: T;
   content?: T;
   isRead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-logs_select".
+ */
+export interface SearchLogsSelect<T extends boolean = true> {
+  query?: T;
+  resultCount?: T;
+  tenant?: T;
+  user?: T;
   updatedAt?: T;
   createdAt?: T;
 }

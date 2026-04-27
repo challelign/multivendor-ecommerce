@@ -4,6 +4,8 @@ import type { Sort, Where } from "payload";
 import { Category, Media, Tenant, Location } from "@/payload-types";
 import { sortValues } from "../search-params"; // to import sort values from search-params.ts nuqs/server
 import { DEFAULT_LIMIT } from "@/constants";
+import { ProductService } from "@/services/product.service";
+import { SearchService } from "@/services/search.service";
 
 export const productsRouter = createTRPCRouter({
   getOne: baseProcedure
@@ -20,8 +22,23 @@ export const productsRouter = createTRPCRouter({
         locale: ctx.locale as any,
       });
 
-      // Find the first user associated with this tenant to act as the "seller"
-      let sellerId = "";
+      const now = new Date();
+      const isExpired =
+        product.expiryDate && new Date(product.expiryDate) < now;
+
+      // Extract plan details safely
+      const plan = product?.pricingPlan;
+      const planPrice = typeof plan === "object" ? (plan as any)?.price : null;
+      const isFree = planPrice === 0 || planPrice < 0;
+
+      const isPaid = (product?.payment as any)?.status === "success";
+
+      if (!product || isExpired || (!isFree && !isPaid)) {
+        throw new Error("This product is no longer available or has expired.");
+      }
+
+      // This seller Helps to get TrustBadge level
+      let seller: any = null;
       const tenantId = product.tenant
         ? typeof product.tenant === "string"
           ? product.tenant
@@ -37,15 +54,18 @@ export const productsRouter = createTRPCRouter({
             },
           },
           limit: 1,
+          overrideAccess: true,
+          depth: 0,
         });
-        sellerId = sellers.docs[0]?.id || "";
+        seller = sellers.docs[0] || null;
       }
 
+      console.log("[SELLER]", seller);
       return {
         ...product,
         image: product.image as Media | null,
         tenant: product.tenant as Tenant & { image: Media | null },
-        sellerId,
+        seller,
       };
     }),
 
@@ -62,64 +82,30 @@ export const productsRouter = createTRPCRouter({
         sort: z.enum(sortValues).default("curated"),
         tenantSlug: z.string().nullable().optional(),
         search: z.string().nullable().optional(),
+        cities: z.array(z.string()).nullable().optional(),
+        attributes: z.array(z.string()).nullable().optional(),
         locale: z.string().optional(),
+        isVisible: z.boolean().default(true), // if false then show all products even expired ones
       }),
     )
 
     .query(async ({ ctx, input }) => {
-      const where: Where = {};
-
-      // if (input.minPrice) {
-      //   where["price"] = {
-      //     greater_than_equal: input.minPrice,
-      //   };
-      // }
-
-      // if (input.maxPrice) {
-      //   where["price"] = {
-      //     less_than_equal: input.maxPrice,
-      //   };
-      // }
-
-      /*
-      const priceFilter: Record<string, unknown> = {};
-      if (input.minPrice) {
-        priceFilter.greater_than_equal = input.minPrice;
-      }
-      if (input.maxPrice) {
-        priceFilter.less_than_equal = input.maxPrice;
-      }
-      if (Object.keys(priceFilter).length > 0) {
-        where["price"] = priceFilter;
-      }
-      */
-
-      // for sort filter
-      let sort: Sort = "-createdAt";
-
-      if (input.sort === "curated") {
-        sort = "-createdAt";
-      } else if (input.sort === "hot_and_new") {
-        sort = "name";
-      } else if (input.sort === "trending") {
-        sort = "+createdAt";
-      }
-      // for price filter
-      if (input.minPrice && input.maxPrice) {
-        where.price = {
-          greater_than_equal: input.minPrice,
-          less_than_equal: input.maxPrice,
-        };
-      } else if (input.minPrice) {
-        where.price = {
-          greater_than_equal: input.minPrice,
-        };
-      } else if (input.maxPrice) {
-        where.price = {
-          ...where.price,
-          less_than_equal: input.maxPrice,
-        };
-      }
+      // Use ProductService to build the complex where clause
+      const where = await ProductService.buildSearchQuery(
+        {
+          search: input.search || undefined,
+          category: input.category || undefined,
+          minPrice: input.minPrice ? Number(input.minPrice) : undefined,
+          maxPrice: input.maxPrice ? Number(input.maxPrice) : undefined,
+          tags: input.tags || undefined,
+          locations: input.locations || undefined,
+          cities: input.cities || undefined,
+          attributes: input.attributes || undefined,
+          isVisible: input.isVisible,
+        },
+        ctx.db,
+        ctx.locale as string,
+      );
 
       if (input.tenantSlug) {
         where["tenant.slug"] = {
@@ -127,192 +113,22 @@ export const productsRouter = createTRPCRouter({
         };
       }
 
-      // for category filter
-      if (input.category) {
-        const categoriesData = await ctx.db.find({
-          collection: "categories",
-          limit: 1,
-          depth: 1, // Populate "parent" to check if it's a subcategory
-          pagination: false,
-          locale: ctx.locale as any,
-          where: {
-            slug: {
-              equals: input.category,
-            },
-          },
-        });
+      console.log("[WHERE]", where);
 
-        // console.log(
-        //   "[categoriesData]",
-        //   JSON.stringify(categoriesData, null, 2),
-        // );
+      // Define sorting strategies
+      const sortMap: Record<string, string | string[]> = {
+        curated: ["-pricingPlan.boostLevel", "-isFeatured", "-createdAt"],
+        hot_and_new: ["-pricingPlan.boostLevel", "name", "-createdAt"],
+        trending: ["-pricingPlan.boostLevel", "-views", "-createdAt"],
+        price_low_to_high: ["-pricingPlan.boostLevel", "price", "-createdAt"],
+        price_high_to_low: ["-pricingPlan.boostLevel", "-price", "-createdAt"],
+      };
 
-        if (categoriesData.docs.length > 0) {
-          const categoryDoc = categoriesData.docs[0]!;
-
-          // Check if this is a subcategory (has a parent)
-          if (categoryDoc.parent) {
-            // It's a subcategory, filter by "subcategory.slug"
-            where["subcategory.slug"] = {
-              equals: input.category,
-            };
-          } else {
-            // It's a top-level category, include all products in this category (and its subcategories)
-            // Fetch subcategories to include them in the query
-            const subcategoriesData = await ctx.db.find({
-              collection: "categories",
-              pagination: false,
-              locale: ctx.locale as any,
-              where: {
-                parent: {
-                  equals: categoryDoc.id,
-                },
-              },
-            });
-
-            const subcategoriesSlugs = subcategoriesData.docs.map(
-              (doc) => doc.slug,
-            );
-            where["category.slug"] = {
-              in: [categoryDoc.slug, ...subcategoriesSlugs],
-            };
-          }
-        }
-      }
-
-      // for search
-      if (input.search) {
-        const keywords = input.search
-          .split(/\s+/)
-          .filter(Boolean)
-          .map((k) => k.trim());
-        if (keywords.length > 0) {
-          where.and = [
-            ...(Array.isArray(where.and) ? where.and : []),
-            ...keywords.map(
-              (keyword) =>
-                ({
-                  or: [
-                    {
-                      name: {
-                        like: keyword,
-                      },
-                    },
-                    {
-                      "name.en": {
-                        like: keyword,
-                      },
-                    },
-                    {
-                      "name.am": {
-                        like: keyword,
-                      },
-                    },
-                    {
-                      description: {
-                        like: keyword,
-                      },
-                    },
-                    {
-                      "description.en": {
-                        like: keyword,
-                      },
-                    },
-                    {
-                      "description.am": {
-                        like: keyword,
-                      },
-                    },
-                  ],
-                }) as any,
-            ),
-          ];
-        }
-      }
-
-      // for tags filter
-      if (input.tags?.length) {
-        // Fetch tag IDs that match the names in any locale
-        const tagsData = await ctx.db.find({
-          collection: "tags",
-          pagination: false,
-          where: {
-            or: [
-              {
-                name: {
-                  in: input.tags,
-                },
-              },
-              {
-                "name.en": {
-                  in: input.tags,
-                },
-              },
-              {
-                "name.am": {
-                  in: input.tags,
-                },
-              },
-            ],
-          },
-        });
-
-        // console.log("[SEARC_QUERY]", input.search);
-
-        const tagIds = tagsData.docs.map((tag) => tag.id);
-
-        if (tagIds.length > 0) {
-          where["tags"] = {
-            in: tagIds,
-          };
-        } else {
-          // If no tags found by name, ensure no products are returned
-          where["tags"] = {
-            in: ["non-existent-id"],
-          };
-        }
-      }
-
-      // for Location filter
-      if (input.locations?.length) {
-        where["location.slug"] = {
-          in: input.locations,
-        };
-      }
-
-      // // ---start Visibility & Expiry Filtering ---
-      // const now = new Date().toISOString();
-
-      // // 1. Expiry check: Must have an expiryDate and it must be in the future
-      // where.expiryDate = {
-      //   greater_than_equal: now,
-      // };
-
-      // // 2. Payment/Free Plan check:
-      // // Plan must be Free (price == 0) OR Payment must be Success
-      // where.and = [
-      //   ...(where.and || []),
-      //   {
-      //     or: [
-      //       {
-      //         "pricingPlan.price": {
-      //           equals: 0,
-      //         },
-      //       },
-      //       {
-      //         "payment.status": {
-      //           equals: "success",
-      //         },
-      //       },
-      //     ],
-      //   },
-      // ];
-      // //end ------------------------------------
+      const sort = sortMap[input.sort as string] || "-createdAt";
 
       const data = await ctx.db.find({
         collection: "products",
-        // depth: 1, // Populate "category"& "image","tenants"
-        depth: 2, // Populate "category"& "image","tenants" & "tenant.image"
+        depth: 2,
         where,
         sort,
         page: input.cursor,
@@ -320,17 +136,64 @@ export const productsRouter = createTRPCRouter({
         locale: ctx.locale as any,
       });
 
-      // console.log("[data]", JSON.stringify(data.docs, null, 2));
+      // Relevance Scoring (Post-query)
+      let docs = data.docs;
+      if (input.search) {
+        docs = ProductService.scoreProducts(docs as any, input.search);
+        // Log search analytics
+        await SearchService.logSearch(
+          input.search,
+          data.totalDocs,
+          ctx.db,
+          ctx.userId || undefined,
+          (ctx.user as any)?.tenants?.[0]?.tenant || undefined,
+        );
+      }
+
+      // Pre-fetch sellers for all tenants in the batch for performance and accurate trustLevels
+      const tenantIds = data.docs
+        .map((doc: any) =>
+          typeof doc.tenant === "object" ? doc.tenant?.id : doc.tenant,
+        )
+        .filter(Boolean);
+
+      const sellersResult = await ctx.db.find({
+        collection: "users",
+        where: {
+          "tenants.tenant": {
+            in: tenantIds,
+          },
+        },
+        overrideAccess: true,
+        depth: 0,
+      });
+
+      const sellersMap = new Map();
+      sellersResult.docs.forEach((user: any) => {
+        user.tenants?.forEach((t: any) => {
+          const tId = typeof t.tenant === "object" ? t.tenant?.id : t.tenant;
+          if (tId) sellersMap.set(tId, user);
+        });
+      });
+
+      console.log("[DATA]", data);
       return {
         ...data,
-        docs: data.docs.map((doc) => ({
-          ...doc,
-          image: doc.image as Media | null,
-          tenant: doc.tenant as Tenant & { image: Media | null },
-          subcategory: doc.subcategory as Category | null,
-          location: doc.location as Location | null,
-          city: doc.city as Location | null,
-        })),
+        docs: data.docs.map((doc: any) => {
+          const tId =
+            typeof doc.tenant === "object" ? doc.tenant?.id : doc.tenant;
+          const matchedSeller = sellersMap.get(tId);
+
+          return {
+            ...doc,
+            image: doc.image as Media | null,
+            tenant: doc.tenant as Tenant & { image: Media | null },
+            subcategory: doc.subcategory as Category | null,
+            location: doc.location as Location | null,
+            city: doc.city as Location | null,
+            trustLevel: matchedSeller?.verificationLevel || "bronze",
+          };
+        }),
       };
     }),
 
@@ -339,67 +202,138 @@ export const productsRouter = createTRPCRouter({
       z.object({
         productId: z.string(),
         categoryId: z.string().optional(),
-        limit: z.number().default(4), // if not RECOMMENDED_FILTER_LIMIT not set
+        limit: z.number().default(4),
       }),
     )
     .query(async ({ ctx, input }) => {
-      const where: Where = {
-        id: {
-          not_equals: input.productId,
-        },
-      };
+      const recommendations = await ProductService.getRecommendations(
+        input.productId,
+        ctx.db,
+        ctx.locale as string,
+        input.limit,
+        input.categoryId,
+      );
 
-      if (input.categoryId) {
-        where.category = {
-          equals: input.categoryId,
+      // Resolver seller trust levels for recommendations
+      const tenantIds = recommendations
+        .map((doc: any) =>
+          typeof doc.tenant === "object" ? doc.tenant?.id : doc.tenant,
+        )
+        .filter(Boolean);
+
+      const sellersResult = await ctx.db.find({
+        collection: "users",
+        where: {
+          "tenants.tenant": {
+            in: tenantIds,
+          },
+        },
+        overrideAccess: true,
+        depth: 0,
+      });
+
+      const sellersMap = new Map();
+      sellersResult.docs.forEach((user: any) => {
+        user.tenants?.forEach((t: any) => {
+          const tId = typeof t.tenant === "object" ? t.tenant?.id : t.tenant;
+          if (tId) sellersMap.set(tId, user);
+        });
+      });
+
+      return recommendations.map((doc: any) => {
+        const tId =
+          typeof doc.tenant === "object" ? doc.tenant?.id : doc.tenant;
+        const matchedSeller = sellersMap.get(tId);
+
+        return {
+          ...doc,
+          image: doc.image as Media | null,
+          tenant: doc.tenant as Tenant & { image: Media | null },
+          subcategory: doc.subcategory as Category | null,
+          location: doc.location as Location | null,
+          city: doc.city as Location | null,
+          trustLevel: matchedSeller?.verificationLevel || "bronze",
         };
+      });
+    }),
+
+  getFilterCounts: baseProcedure
+    .input(
+      z.object({
+        category: z.string().optional(),
+        locations: z.array(z.string()).optional(),
+        cities: z.array(z.string()).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const where: Where = {};
+      ProductService.applyVisibilityFilters(where); // All products in counts must be visible
+
+      if (input.category) {
+        where["category.slug"] = { equals: input.category };
       }
 
-      // // ---start Visibility & Expiry Filtering ---
-      // const now = new Date().toISOString();
-
-      // // 1. Expiry check: Must have an expiryDate and it must be in the future
-      // where.expiryDate = {
-      //   greater_than_equal: now,
-      // };
-
-      // // 2. Payment/Free Plan check:
-      // // Plan must be Free (price == 0) OR Payment must be Success
-      // where.and = [
-      //   ...(where.and || []),
-      //   {
-      //     or: [
-      //       {
-      //         "pricingPlan.price": {
-      //           equals: 0,
-      //         },
-      //       },
-      //       {
-      //         "payment.status": {
-      //           equals: "success",
-      //         },
-      //       },
-      //     ],
-      //   },
-      // ];
-      // //end ------------------------------------
-
-      const data = await ctx.db.find({
+      // We remove the location/city restrictions here so that counts remain
+      // visible for all options even when one is selected, as requested.
+      const products = await ctx.db.find({
         collection: "products",
         where,
-        limit: input.limit,
+        limit: 1000,
         depth: 1,
-        sort: "-createdAt",
         locale: ctx.locale as any,
       });
 
-      return data.docs.map((doc) => ({
-        ...doc,
-        image: doc.image as Media[] | null,
-        tenant: doc.tenant as Tenant & { image: Media | null },
-        subcategory: doc.subcategory as Category | null,
-        location: doc.location as Location | null,
-        city: doc.city as Location | null,
-      }));
+      const tagCounts: Record<string, number> = {};
+      const locationCounts: Record<string, number> = {};
+      const cityCounts: Record<string, number> = {};
+      const attributeCounts: Record<string, number> = {};
+
+      products.docs.forEach((p: any) => {
+        // Tag Counts
+        (p.tags || []).forEach((t: any) => {
+          const name = typeof t === "object" ? t.name : t;
+          tagCounts[name] = (tagCounts[name] || 0) + 1;
+        });
+
+        // Location Counts (Regions)
+        if (p.location) {
+          const name =
+            typeof p.location === "object" ? p.location.name : p.location;
+          locationCounts[name] = (locationCounts[name] || 0) + 1;
+        }
+
+        // City Counts
+        if (p.city) {
+          const name = typeof p.city === "object" ? p.city.name : p.city;
+          cityCounts[name] = (cityCounts[name] || 0) + 1;
+        }
+
+        // Attribute Value Counts (Dynamic Specs)
+        if (p.attributesFlattened && Array.isArray(p.attributesFlattened)) {
+          p.attributesFlattened.forEach((attr: any) => {
+            attributeCounts[attr.value] =
+              (attributeCounts[attr.value] || 0) + 1;
+          });
+        }
+      });
+
+      return {
+        tags: Object.entries(tagCounts).map(([name, count]) => ({
+          name,
+          count,
+        })),
+        locations: Object.entries(locationCounts).map(([name, count]) => ({
+          name,
+          count,
+        })),
+        cities: Object.entries(cityCounts).map(([name, count]) => ({
+          name,
+          count,
+        })),
+        attributes: Object.entries(attributeCounts).map(([value, count]) => {
+          const [name, val] = value.split(":");
+          return { name, value: val, count };
+        }),
+      };
     }),
 });

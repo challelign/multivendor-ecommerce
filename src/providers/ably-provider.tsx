@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect } from "react";
 import * as Ably from "ably";
 import { ChatClient, LogLevel } from "@ably/chat";
 import { ChatClientProvider } from "@ably/chat/react";
 import { AblyProvider as ReactAblyProvider } from "ably/react";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
+import { toast } from "sonner";
 
 export function AblyChatProvider({ children }: { children: React.ReactNode }) {
   const trpc = useTRPC();
@@ -36,6 +37,31 @@ export function AblyChatProvider({ children }: { children: React.ReactNode }) {
 
     return { realtimeClient, chatClient };
   }, [sessionData?.user?.id]);
+
+  useEffect(() => {
+    if (!realtimeClient) return;
+
+    const handleConnectionChange = (stateChange: Ably.ConnectionStateChange) => {
+      const { current, previous, reason } = stateChange;
+      
+      if (current === "suspended" || current === "failed") {
+        toast.error("Chat connection lost. Reconnecting...", {
+          description: reason?.message,
+          id: "ably-connection-error", // Avoid duplicate toasts
+        });
+      } else if (current === "connected" && (previous === "suspended" || previous === "failed" || previous === "disconnected")) {
+        toast.success("Chat reconnected!", {
+          id: "ably-connection-error",
+        });
+      }
+    };
+
+    realtimeClient.connection.on(handleConnectionChange);
+
+    return () => {
+      realtimeClient.connection.off(handleConnectionChange);
+    };
+  }, [realtimeClient]);
 
   if (!realtimeClient || !chatClient) {
     return <>{children}</>;

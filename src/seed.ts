@@ -60,9 +60,7 @@ const seed = async () => {
     });
   }
 
-  // ── Clear attributes & categories before every seed run ─────────────────
-  // This prevents stale scoped-slug attributes from one run leaking into
-  // the next. Users (tenant / admin) are NOT touched.
+  // ── Clear data before every seed run ────────────────────────────────────
   console.log("[Seed] Clearing attributes and categories...");
   const existingAttributes = await payload.find({
     collection: "attributes",
@@ -71,6 +69,7 @@ const seed = async () => {
   for (const attr of existingAttributes.docs) {
     await payload.delete({ collection: "attributes", id: attr.id });
   }
+
   // Delete subcategories first (they have a parent FK), then top-level.
   const allCategories = await payload.find({
     collection: "categories",

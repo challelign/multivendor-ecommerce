@@ -7,10 +7,11 @@ import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 
 export const createTRPCContext = cache(async () => {
-  /**
-   * @see: https://trpc.io/docs/server/context
-   */
   let locale = "en";
+  let user = null;
+
+  const payload = await getPayload({ config });
+
   try {
     const heads = await headers();
     const trpcLocale = heads.get("x-trpc-locale");
@@ -18,14 +19,28 @@ export const createTRPCContext = cache(async () => {
     if (trpcLocale) {
       locale = trpcLocale;
     } else {
-      locale = await getLocale();
+      // Safely try to get locale from path if possible, or fallback
+      // Calling getLocale() here can sometimes cause issues in certain CI/CD or build steps
+      try {
+        locale = await getLocale();
+      } catch (e) {
+        console.warn("[TRPC Context] Could not get locale from next-intl, using 'en'");
+      }
     }
-    console.log("[TRPC Context] Detected locale:", locale);
+
+    // Get real user from session
+    const authResult = await payload.auth({ headers: heads });
+    user = authResult.user;
   } catch (e) {
-    console.log("[TRPC Context] Failed to get locale, falling back to 'en'");
+    console.error("[TRPC Context] Error accessing headers or auth:", e);
   }
-  const payload = await getPayload({ config });
-  return { userId: "user_123", locale, db: payload };
+
+  return { 
+    userId: user?.id || null, 
+    user,
+    locale, 
+    db: payload 
+  };
 });
 export type Context = Awaited<ReturnType<typeof createTRPCContext>>;
 

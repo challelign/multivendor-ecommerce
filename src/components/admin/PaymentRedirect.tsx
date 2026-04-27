@@ -133,7 +133,7 @@ const PaymentRedirect: React.FC = () => {
     // Detect transition from Create → Edit (docId just appeared)
     if (wasCreating && docId) {
       sessionStorage.removeItem(CREATING_FLAG);
-      
+
       // DISPATCH IMMEDIATELY to try and stop the initial navigation prompt
       const formAny = form as any;
       if (formAny && typeof formAny.dispatch === "function") {
@@ -227,7 +227,7 @@ const PaymentRedirect: React.FC = () => {
       if (formAny && typeof formAny.dispatch === "function") {
         formAny.dispatch({ type: "SET_MODIFIED", modified: false });
       }
-      
+
       // 2. Clear browser-level navigation blocks
       window.onbeforeunload = null;
 

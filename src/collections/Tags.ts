@@ -31,6 +31,13 @@ export const Tags: CollectionConfig = {
       required: true,
       unique: true,
       localized: true,
+      validate: (val: any) => {
+        if (typeof val === "object" && val !== null) {
+          if (val.en || val.am) return true;
+        }
+        if (typeof val === "string" && val.length > 0) return true;
+        return "Name is required";
+      },
     },
     /**
      * Bidirectional relationship risks data inconsistency.

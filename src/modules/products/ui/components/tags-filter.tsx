@@ -1,4 +1,4 @@
-import { DEFAULT_LIMIT } from "@/constants";
+import { TAGS_FILTER_LIMIT } from "@/constants";
 import { useTRPC } from "@/trpc/client";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -7,20 +7,26 @@ import { LoaderIcon } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useDebounce } from "@/hooks/use-debounce";
 
 interface TagsFilterProps {
   value?: string[] | null;
   onChange: (value: string[]) => void;
+  counts?: { name: string; count: number }[];
 }
-export const TagsFilter = ({ value, onChange }: TagsFilterProps) => {
+export const TagsFilter = ({ value, onChange, counts }: TagsFilterProps) => {
   const trpc = useTRPC();
   const locale = useLocale();
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery);
+
   const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery(
       trpc.tags.getMany.infiniteQueryOptions(
         {
-          limit: DEFAULT_LIMIT,
+          limit: TAGS_FILTER_LIMIT,
           locale,
+          search: debouncedSearch,
         },
         {
           getNextPageParam: (lastPage) => {
@@ -29,7 +35,6 @@ export const TagsFilter = ({ value, onChange }: TagsFilterProps) => {
         },
       ),
     );
-  const [searchQuery, setSearchQuery] = useState("");
 
   const onClick = (tag: string) => {
     if (value?.includes(tag)) {
@@ -39,11 +44,7 @@ export const TagsFilter = ({ value, onChange }: TagsFilterProps) => {
     }
   };
 
-  const filteredDocs = data?.pages
-    .flatMap((page) => page.docs)
-    .filter((tag) =>
-      tag.name.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
+  const filteredDocs = data?.pages.flatMap((page) => page.docs) || [];
 
   return (
     <div className="flex flex-col gap-y-3">
@@ -63,29 +64,42 @@ export const TagsFilter = ({ value, onChange }: TagsFilterProps) => {
             <LoaderIcon className="size-4 animate-spin text-neutral-300" />
           </div>
         ) : filteredDocs && filteredDocs.length > 0 ? (
-          filteredDocs.map((tag) => (
-            <div
-              key={tag.id}
-              className="flex items-center justify-between cursor-pointer group"
-              onClick={() => onClick(tag.name)}
-            >
-              <p
-                className={cn(
-                  "text-sm font-medium transition-colors",
-                  value?.includes(tag.name)
-                    ? "text-primary"
-                    : "text-neutral-600 group-hover:text-black",
-                )}
+          filteredDocs.map((tag) => {
+            const count = counts?.find(
+              (c: { name: string; count: number }) => c.name === tag.name,
+            )?.count;
+
+            return (
+              <div
+                key={tag.id}
+                className="flex items-center justify-between cursor-pointer group"
+                onClick={() => onClick(tag.name)}
               >
-                {tag.name}
-              </p>
-              <Checkbox
-                checked={value?.includes(tag.name)}
-                onCheckedChange={() => onClick(tag.name)}
-                className="size-4"
-              />
-            </div>
-          ))
+                <div className="flex items-center gap-2">
+                  <p
+                    className={cn(
+                      "text-sm font-medium transition-colors",
+                      value?.includes(tag.name)
+                        ? "text-primary"
+                        : "text-neutral-600 group-hover:text-black",
+                    )}
+                  >
+                    {tag.name}
+                  </p>
+                  {count !== undefined && (
+                    <span className="text-[10px] text-neutral-300 font-bold">
+                      {count}
+                    </span>
+                  )}
+                </div>
+                <Checkbox
+                  checked={value?.includes(tag.name)}
+                  onCheckedChange={() => onClick(tag.name)}
+                  className="size-4"
+                />
+              </div>
+            );
+          })
         ) : (
           <p className="text-xs text-center text-neutral-400 py-2">
             No tags found

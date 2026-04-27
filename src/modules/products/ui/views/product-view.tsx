@@ -4,15 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { formatCurrency, generateTenantURL } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { CheckIcon, LinkIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useState } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ImageCarosel } from "../components/image-carosel";
 import { RecommendedProducts } from "../components/recommended-products";
 import { ChatBox } from "@/modules/chat/ui/components/chat-box";
+import { TrustBadge } from "@/components/ui/trust-badge";
 
 interface ProductViewProps {
   productId: string;
@@ -28,6 +29,15 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
   const { data } = useSuspenseQuery(
     trpc.products.getOne.queryOptions({ id: productId }),
   );
+
+  // Log View Analytics
+  const { mutate: logView } = useMutation(trpc.analytics.logView.mutationOptions());
+  useEffect(() => {
+    if (productId) {
+      logView({ productId });
+    }
+  }, [productId, logView]);
+
   return (
     <div className="px-4 lg:px-12 py-4">
       <div className="border rounded-sm bg-white overflow-hidden">
@@ -63,6 +73,11 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
                   <p className="text-base underline font-medium">
                     {data.tenant.name}
                   </p>
+                  {data.seller && (
+                    <TrustBadge
+                      level={(data.seller.verificationLevel as any) || "bronze"}
+                    />
+                  )}
                 </Link>
               </div>
               <div className="hidden lg:flex px-6 py-4 items-center justify-center">
@@ -114,7 +129,7 @@ export const ProductView = ({ productId, tenantSlug }: ProductViewProps) => {
                 </div>
                 <ChatBox
                   productId={productId}
-                  sellerId={(data as any).sellerId}
+                  sellerId={data.seller?.id}
                   sellerName={data.tenant.name}
                 />
                 <p className="text-center font-medium">

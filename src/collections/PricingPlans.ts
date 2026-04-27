@@ -80,6 +80,30 @@ export const PricingPlans: CollectionConfig = {
       ],
     },
 
+    /*
+  Tier	Boost Level	Result
+  Free / Standard	0	Default placement (Neutral).
+  Silver / Pro	10	Appears above all Free listings.
+  Gold / Business	20	Appears above Silver and Free listings.
+  Platinum / Diamond	100	Reserved for "Sponsored" or top-tier partners.
+  💡 Why use increments of 10?
+  By using 10, 20, 30 instead of 1, 2, 3, you give yourself "room" to add intermediate tiers later. For example, if you decide to add a "Gold Plus" tier later, you can give it a level of 25 without having to re-adjust all your other plans.
+
+  Summary: Use 0 for your basic/free plan, and go up to 10, 20, or 30 for your paid plans. Any product with a higher number will "jump" to the top of the search results!
+    */
+    {
+      name: "boostLevel",
+      label: {
+        en: "Visibility Boost Level",
+        am: "የታይነት ማሳደጊያ ደረጃ",
+      },
+      type: "number",
+      defaultValue: 0,
+      admin: {
+        description:
+          "Higher levels appear first in search results (0 = neutral)",
+      },
+    },
     {
       name: "isActive",
       type: "checkbox",

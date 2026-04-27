@@ -128,67 +128,86 @@ export const authRouter = createTRPCRouter({
         });
       }
 
-      // 3. Check if tenant exists
-      const existingTenant = await ctx.db.find({
-        collection: "tenants",
+      // 2. Check if tenant already exists (slug matches username)
+      const existingTenants = await ctx.db.find({
+        collection: "tenants" as any,
         limit: 1,
-        where: { slug: { equals: username } },
+        where: {
+          slug: {
+            equals: username,
+          },
+        },
       });
 
-      if (existingTenant.docs.length > 0) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Store name already taken",
-        });
-      }
-
-      // 4. Atomic Creation
-      let transactionID: any = null;
-      try {
-        if (ctx.db.db && typeof ctx.db.db.beginTransaction === "function") {
-          transactionID = await ctx.db.db.beginTransaction();
-        }
-
-        const req = (transactionID ? { transactionID } : {}) as any;
-
-        // 4.1 Create Tenant
+      let tenantId = "";
+      if (existingTenants.docs.length > 0) {
+        // If tenant exists but user check passed, it means it's an orphaned tenant or partial registration
+        tenantId = existingTenants.docs[0].id as string;
+      } else {
+        // Create new tenant with localized name
         const tenant = await ctx.db.create({
-          collection: "tenants",
+          collection: "tenants" as any,
           data: {
-            name: username,
+            name: { en: username, am: username },
             slug: username,
             stripeAccountId: "test",
           },
-          locale: ctx.locale as any,
-          req,
+          locale: "all" as any,
+          overrideAccess: true,
         });
+        tenantId = tenant.id as string;
+      }
 
-        // 4.2 Create User
-        await ctx.db.create({
-          collection: "users",
+      try {
+        // 3. Create the user
+        const newUser = await ctx.db.create({
+          collection: "users" as any,
           data: {
             email,
             password,
             username,
-            roles: ["user"],
-            tenants: [{ tenant: tenant.id }],
+            tenants: [
+              {
+                tenant: tenantId,
+              },
+            ],
           },
-          req,
         });
 
-        if (transactionID) {
-          await ctx.db.db.commitTransaction(transactionID);
+        // 4. Link the tenant owner back to the new user
+        await ctx.db.update({
+          collection: "tenants" as any,
+          id: tenantId,
+          data: { owner: newUser.id },
+          overrideAccess: true,
+        });
+
+        return { success: true };
+      } catch (error: any) {
+        console.error("Registration error:", error);
+
+        // Manual cleanup if user creation fails
+        if (existingTenants.docs.length === 0 && tenantId) {
+          try {
+            await ctx.db.delete({ collection: "tenants" as any, id: tenantId });
+          } catch (e) {}
         }
 
-        return { success: true, message: "Registration successful" };
-      } catch (error: any) {
-        if (transactionID) {
-          await ctx.db.db.rollbackTransaction(transactionID);
+        if (error instanceof TRPCError) throw error;
+
+        if (error.code === "ENOTFOUND" || error.syscall === "getaddrinfo") {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+              "Network error: Unable to connect to the email server. Please check your internet connection.",
+          });
         }
-        console.error("[Registration Error]", error);
+
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: error.message || "Failed to register. Please try again.",
+          message:
+            error.message ||
+            "An unexpected error occurred during registration.",
         });
       }
     }),

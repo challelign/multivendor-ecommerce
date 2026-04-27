@@ -19,6 +19,7 @@ import { Payments } from "./collections/Payments";
 import { Reviews } from "./collections/Reviews";
 import { Conversations } from "./collections/Conversations";
 import { Messages } from "./collections/Messages";
+import { SearchLogs } from "./collections/SearchLogs";
 import { payloadCloudPlugin } from "@payloadcms/payload-cloud";
 import { multiTenantPlugin } from "@payloadcms/plugin-multi-tenant";
 import { nodemailerAdapter } from "@payloadcms/email-nodemailer";
@@ -67,6 +68,10 @@ export default buildConfig({
         },
       ],
       header: [{ path: "/components/admin/header.tsx#HeaderBanner" }],
+      graphics: {
+        Logo: "@/components/admin/Logo.tsx#Logo",
+        Icon: "@/components/admin/Icon.tsx#Icon",
+      },
       providers: ["@/components/admin/LocaleSyncProvider#LocaleSyncProvider"],
     },
   },
@@ -131,6 +136,7 @@ export default buildConfig({
     Reviews,
     Conversations,
     Messages,
+    SearchLogs,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",

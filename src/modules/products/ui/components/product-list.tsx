@@ -88,7 +88,8 @@ export const ProductList = ({ category, tenantSlug, narrowView }: Props) => {
               subcategoryName={product.subcategory?.name}
               locationName={product.location?.name}
               locationCity={product.city?.name}
-              postDate={product.createdAt}
+              postDate={(product as any).createdAt}
+              trustLevel={(product as any).trustLevel}
             />
           ))}
       </div>

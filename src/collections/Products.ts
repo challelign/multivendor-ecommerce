@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { validateProductAttributes } from "../hooks/validateProductAttributes";
 import { onProductCreate } from "../hooks/onProductCreate";
 import { autoGenerateMediaAlt } from "../hooks/autoGenerateMediaAlt";
+import { populateSearchAndAttributes } from "./hooks/populateSearchAndAttributes";
 import { isSuperAdmin, isUnpaid } from "@/lib/access";
 import { Tenant, User } from "@/payload-types";
 
@@ -22,6 +23,20 @@ export const Products: CollectionConfig = {
     },
     delete: ({ req }) => isSuperAdmin(req.user),
   },
+  indexes: [
+    {
+      fields: ["category", "price", "expiryDate"],
+    },
+    {
+      fields: ["tags", "price"],
+    },
+    {
+      fields: ["location", "createdAt"],
+    },
+    {
+      fields: ["searchText"],
+    },
+  ],
   admin: {
     useAsTitle: "name",
     description: "You must verify your account before creating products",
@@ -47,8 +62,8 @@ export const Products: CollectionConfig = {
     },
   },
   hooks: {
-    beforeChange: [validateProductAttributes, autoGenerateMediaAlt],
-    afterChange: [onProductCreate], //onProductCreate->If pricing plan is free, set expiry date immediately based on the pricing pan day
+    beforeChange: [validateProductAttributes, populateSearchAndAttributes],
+    afterChange: [onProductCreate, autoGenerateMediaAlt], //onProductCreate->If pricing plan is free, set expiry date immediately based on the pricing pan day
   },
   fields: [
     {
@@ -348,6 +363,7 @@ export const Products: CollectionConfig = {
                   type: "relationship",
                   relationTo: "locations",
                   hasMany: false,
+                  index: true,
                   // required: true,
                   admin: {
                     width: "50%",
@@ -394,6 +410,7 @@ export const Products: CollectionConfig = {
               relationTo: "tags",
               required: true,
               hasMany: true,
+              index: true,
               admin: {
                 allowEdit: false,
                 allowCreate: false,
@@ -490,6 +507,26 @@ export const Products: CollectionConfig = {
       ],
     },
     {
+      name: "condition",
+      label: {
+        en: "Condition",
+        am: "ሁኔታ",
+      },
+      type: "select",
+      options: [
+        { label: "New", value: "new" },
+        { label: "Used", value: "used" },
+      ],
+      defaultValue: "new",
+      index: true,
+      admin: {
+        position: "sidebar",
+        components: {
+          Label: "@/components/admin/LocalizedLabel#default",
+        },
+      },
+    },
+    {
       name: "status",
       label: {
         en: "Status",
@@ -517,6 +554,7 @@ export const Products: CollectionConfig = {
       },
       type: "checkbox",
       defaultValue: false,
+      index: true,
       admin: {
         position: "sidebar",
         components: {
@@ -532,6 +570,24 @@ export const Products: CollectionConfig = {
       },
       type: "number",
       defaultValue: 0,
+      index: true,
+      admin: {
+        readOnly: true,
+        position: "sidebar",
+        components: {
+          Label: "@/components/admin/LocalizedLabel#default",
+        },
+      },
+    },
+    {
+      name: "chatClicks",
+      label: {
+        en: "Chat Clicks",
+        am: "የውይይት ጠቅታዎች",
+      },
+      type: "number",
+      defaultValue: 0,
+      index: true,
       admin: {
         readOnly: true,
         position: "sidebar",
@@ -547,6 +603,7 @@ export const Products: CollectionConfig = {
         am: "የሚያበቃበት ቀን",
       },
       type: "date",
+      index: true,
       admin: {
         readOnly: true,
         hidden: true,
@@ -589,6 +646,38 @@ export const Products: CollectionConfig = {
           Label: "@/components/admin/LocalizedLabel#default",
         },
       },
+    },
+    {
+      name: "searchText",
+      type: "textarea",
+      admin: { hidden: true },
+    },
+    {
+      name: "upsellEmailSent",
+      type: "checkbox",
+      defaultValue: false,
+      admin: { hidden: true },
+    },
+    {
+      name: "expiryEmailSent",
+      type: "checkbox",
+      defaultValue: false,
+      admin: { hidden: true },
+    },
+    {
+      name: "searchKeywords",
+      type: "array",
+      admin: { hidden: true },
+      fields: [
+        { name: "keyword", type: "text" },
+        { name: "weight", type: "number" },
+      ],
+    },
+    {
+      name: "attributesFlattened",
+      type: "array",
+      admin: { hidden: true },
+      fields: [{ name: "value", type: "text", index: true }],
     },
   ],
 };

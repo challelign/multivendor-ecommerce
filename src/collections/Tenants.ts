@@ -1,5 +1,6 @@
 import { isSuperAdmin } from "@/lib/access";
 import { CollectionConfig } from "payload";
+import { AnalyticsService } from "@/services/analytics.service";
 
 export const Tenants: CollectionConfig = {
   slug: "tenants",
@@ -11,7 +12,32 @@ export const Tenants: CollectionConfig = {
 
   admin: {
     useAsTitle: "slug",
+    components: {
+      afterList: ["@/components/admin/TenantAnalytics#default"],
+    },
   },
+  endpoints: [
+    {
+      // /api/tenants/:id/stats
+      path: "/:id/stats",
+      method: "get",
+      handler: async (req) => {
+        const { id } = req.routeParams as Record<string, unknown>;
+        if (!id)
+          return Response.json({ error: "No ID provided" }, { status: 400 });
+
+        try {
+          const stats = await AnalyticsService.getTenantStats(
+            id as string,
+            req.payload,
+          );
+          return Response.json(stats);
+        } catch (error: any) {
+          return Response.json({ error: error.message }, { status: 500 });
+        }
+      },
+    },
+  ],
   labels: {
     singular: {
       en: "Store",
@@ -91,6 +117,28 @@ export const Tenants: CollectionConfig = {
       },
       admin: {
         description: "Primary brand color (Hex Code) for this store's theme.",
+      },
+    },
+    {
+      name: "owner",
+      type: "relationship",
+      relationTo: "users",
+      required: false, // Changed to false to support registration flow
+      index: true,
+      access: {
+        update: ({ req }) => isSuperAdmin(req.user),
+      },
+      admin: {
+        position: "sidebar",
+      },
+    },
+    {
+      name: "storeAnalytics",
+      type: "ui",
+      admin: {
+        components: {
+          Field: "@/components/admin/TenantAnalytics#default",
+        },
       },
     },
   ],

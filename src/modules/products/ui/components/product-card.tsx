@@ -3,19 +3,11 @@ import {
   formatRelativeTime,
   generateTenantURL,
 } from "@/lib/utils";
-import {
-  Calendar,
-  LocateIcon,
-  LocationEdit,
-  Map,
-  MapIcon,
-  StarIcon,
-  Clock,
-  TimerIcon,
-} from "lucide-react";
+import { LocationEdit, StarIcon, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { TrustBadge } from "@/components/ui/trust-badge";
 
 interface ProductCardProps {
   id: string;
@@ -30,6 +22,7 @@ interface ProductCardProps {
   locationName?: string | null;
   locationCity?: string | null;
   postDate: string | null;
+  trustLevel?: string | null;
 }
 export const ProductCard = ({
   id,
@@ -44,6 +37,7 @@ export const ProductCard = ({
   locationName,
   locationCity,
   postDate,
+  trustLevel,
 }: ProductCardProps) => {
   const router = useRouter();
 
@@ -84,6 +78,9 @@ export const ProductCard = ({
               <span className="text-sm font-semibold text-neutral-900 leading-tight">
                 {tenantSlug}
               </span>
+              {trustLevel && (
+                <TrustBadge level={trustLevel as any} className="mt-0.5" />
+              )}
               <span className="text-xs text-neutral-500">
                 {locationCity || "Global Store"}
               </span>

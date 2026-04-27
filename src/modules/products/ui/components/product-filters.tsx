@@ -1,16 +1,15 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import {
   ChevronDownIcon,
-  ChevronRightIcon,
   DollarSign,
   IndentIcon,
   LocationEditIcon,
   Settings2,
   Trash2,
-  X,
 } from "lucide-react";
 import { ReactElement, useState } from "react";
 import { PriceFilters } from "./price-filters";
@@ -18,8 +17,8 @@ import { useProductFilters } from "@/modules/products/hooks/use-product-filters"
 import { TagsFilter } from "./tags-filter";
 import { LocationsFilter } from "./locations-filter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button } from "@/components/ui/button";
+import { useTRPC } from "@/trpc/client";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface ProductFilterProps {
   title: string;
@@ -81,12 +80,26 @@ const ProductFilter = ({
   );
 };
 
-export const ProductFilters = () => {
+export const ProductFilters = ({ category }: { category?: string }) => {
   const t = useTranslations("Common");
   const [filters, setFilters] = useProductFilters();
+  const trpc = useTRPC();
 
-  const onChange = (key: keyof typeof filters, value: unknown) => {
-    setFilters({ ...filters, [key]: value });
+  // Fetch filter counts (tags, locations, etc)
+  const { data: counts } = useQuery(
+    trpc.products.getFilterCounts.queryOptions({
+      category,
+      locations: filters.locations ?? undefined,
+      cities: filters.cities ?? undefined,
+    }),
+  );
+  console.log("counts", counts);
+
+  const onChange = <K extends keyof typeof filters>(
+    key: K,
+    value: (typeof filters)[K],
+  ) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
@@ -102,6 +115,8 @@ export const ProductFilters = () => {
       maxPrice: "",
       tags: [],
       locations: [],
+      cities: [],
+      attributes: [],
       search: "",
     });
   };
@@ -159,7 +174,11 @@ export const ProductFilters = () => {
           >
             <LocationsFilter
               value={filters.locations}
+              citiesValue={filters.cities}
               onChange={(value) => onChange("locations", value)}
+              onCitiesChange={(value) => onChange("cities", value)}
+              counts={counts?.locations}
+              cityCounts={counts?.cities}
             />
           </ProductFilter>
 
@@ -170,8 +189,63 @@ export const ProductFilters = () => {
             <TagsFilter
               value={filters.tags}
               onChange={(value) => onChange("tags", value)}
+              counts={counts?.tags}
             />
           </ProductFilter>
+
+          {/* Dynamic Specifications / Attributes */}
+          {(counts?.attributes?.length || 0) > 0 && (
+            <ProductFilter
+              title="Specifications"
+              IconProduct={<Settings2 className="size-4" />}
+              defaultOpen={false}
+            >
+              <div className="flex flex-col gap-y-3">
+                {counts?.attributes?.map((attr) => (
+                  <div
+                    key={`${attr.name}-${attr.value}`}
+                    className="flex items-center justify-between cursor-pointer group"
+                    onClick={() => {
+                      const current = filters.attributes || [];
+                      const val = `${attr.name}:${attr.value}`;
+                      if (current.includes(val)) {
+                        onChange(
+                          "attributes",
+                          current.filter((v) => v !== val),
+                        );
+                      } else {
+                        onChange("attributes", [...current, val]);
+                      }
+                    }}
+                  >
+                    <p
+                      className={cn(
+                        "text-sm font-medium transition-colors",
+                        filters.attributes?.includes(
+                          `${attr.name}:${attr.value}`,
+                        )
+                          ? "text-primary"
+                          : "text-neutral-600 group-hover:text-black",
+                      )}
+                    >
+                      {attr.name}: {attr.value}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-neutral-300 font-bold">
+                        {attr.count}
+                      </span>
+                      <Checkbox
+                        checked={filters.attributes?.includes(
+                          `${attr.name}:${attr.value}`,
+                        )}
+                        className="size-4"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ProductFilter>
+          )}
         </div>
       </div>
 

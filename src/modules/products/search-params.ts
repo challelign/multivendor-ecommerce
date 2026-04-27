@@ -5,7 +5,13 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server";
 
-export const sortValues = ["curated", "trending", "hot_and_new"] as const;
+export const sortValues = [
+  "curated",
+  "trending",
+  "hot_and_new",
+  "price_low_to_high",
+  "price_high_to_low",
+] as const;
 
 const params = {
   minPrice: parseAsString.withOptions({ clearOnDefault: true }).withDefault(""),
@@ -17,6 +23,13 @@ const params = {
   locations: parseAsArrayOf(parseAsString)
     .withOptions({ clearOnDefault: true })
     .withDefault([]),
+  cities: parseAsArrayOf(parseAsString)
+    .withOptions({ clearOnDefault: true })
+    .withDefault([]),
+  attributes: parseAsArrayOf(parseAsString)
+    .withOptions({ clearOnDefault: true })
+    .withDefault([]),
+  condition: parseAsString.withOptions({ clearOnDefault: true }).withDefault(""),
   search: parseAsString
     .withOptions({
       clearOnDefault: true,

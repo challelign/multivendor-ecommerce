@@ -130,6 +130,7 @@ export const RecommendedProducts = ({
               locationName={(product.location as Location)?.name || ""}
               locationCity={(product.city as Location)?.name || ""}
               postDate={product.createdAt}
+              trustLevel={(product as any).trustLevel}
             />
           </motion.div>
         ))}

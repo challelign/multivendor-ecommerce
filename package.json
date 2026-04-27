@@ -11,6 +11,7 @@
     "generate:types": "payload generate:types",
     "db:fresh": "payload migrate:fresh",
     "db:seed": "bun run src/seed.ts",
+    "db:seed-tags": "bun run src/seed-tags.ts",
     "db:seed-loc": "bun run src/seed-locations.ts"
   },
   "dependencies": {

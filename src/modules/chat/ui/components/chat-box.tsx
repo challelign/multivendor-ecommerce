@@ -38,8 +38,14 @@ export const ChatBox = ({ productId, sellerId, sellerName }: ChatBoxProps) => {
     useMutation(trpc.chat.getOrCreateConversation.mutationOptions());
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
 
+  // 0. Analytics Mutation
+  const { mutate: logChatClick } = useMutation(trpc.analytics.logChatClick.mutationOptions());
+
   const handleStartChat = async () => {
     try {
+      // Log the click for analytics
+      logChatClick({ productId });
+      
       const conv = await getOrCreateConversation({ sellerId, productId });
       if (conv) {
         setActiveConvId(conv.id);

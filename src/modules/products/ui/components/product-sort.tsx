@@ -1,56 +1,38 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useProductFilters } from "../../hooks/use-product-filters";
 import { useTranslations } from "next-intl";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
 
 export const ProductSort = () => {
   const [filters, setFilters] = useProductFilters();
   const t = useTranslations("SortBy");
+
+  const sortValue = filters.sort;
+
   return (
     <div className="flex items-center gap-2">
-      <div className="flex items-center gap-2">
-        {/* Curated */}
-        <Button
-          size="sm"
-          className={cn(
-            "rounded-full bg-white hover:bg-white",
-            filters.sort !== "curated" &&
-              "bg-transparent border-transparent hover:border-border hover:bg-transparent",
-          )}
-          variant="secondary"
-          onClick={() => setFilters({ sort: "curated" })}
-        >
-          {t("curated")}
-        </Button>
-        {/* Trending */}
-        <Button
-          size="sm"
-          className={cn(
-            "rounded-full bg-white hover:bg-white",
-            filters.sort !== "trending" &&
-              "bg-transparent border-transparent hover:border-border hover:bg-transparent",
-          )}
-          variant="secondary"
-          onClick={() => setFilters({ sort: "trending" })}
-        >
-          {t("trending")}
-        </Button>
-        {/* Hot and new */}
-        <Button
-          size="sm"
-          className={cn(
-            "rounded-full bg-white hover:bg-white",
-            filters.sort !== "hot_and_new" &&
-              "bg-transparent border-transparent hover:border-border hover:bg-transparent",
-          )}
-          variant="secondary"
-          onClick={() => setFilters({ sort: "hot_and_new" })}
-        >
-          {t("hotNew")}
-        </Button>
-      </div>
+      <Select
+        value={sortValue}
+        onValueChange={(value: any) => setFilters({ sort: value })}
+      >
+        <SelectTrigger className="w-[180px] rounded-full bg-white border-neutral-200">
+          <SelectValue placeholder={t("curated")} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="curated">{t("curated")}</SelectItem>
+          <SelectItem value="trending">{t("trending")}</SelectItem>
+          <SelectItem value="hot_and_new">{t("hotNew")}</SelectItem>
+          <SelectItem value="price_low_to_high">Price: Low to High</SelectItem>
+          <SelectItem value="price_high_to_low">Price: High to Low</SelectItem>
+        </SelectContent>
+      </Select>
     </div>
   );
 };
